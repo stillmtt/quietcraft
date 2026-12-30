@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 15: Looking Inside — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Diagnosing real bottlenecks with network waterfalls, preload hints, and main-thread flame charts to eliminate long tasks and stalled renders."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="15-looking-inside">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 15 · Looking Inside</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 15</p>
+        <h1 class="chapter-title">Looking Inside</h1>
+        <p class="chapter-dek">
+          Diagnosing real bottlenecks with network waterfalls, preload hints, and main-thread flame charts to eliminate long tasks and stalled renders.
+        </p>
+      </header>
+
+      <p>
+        On the 12th of January 2006, a programmer named Joe Hewitt announced a new add-on for Firefox. He called it Firebug. Hewitt knew browsers from the inside: he had worked at Netscape and was one of the original creators of Firefox itself. And like every web developer of the time, he knew how little help there was when a page misbehaved.
+      </p>
+
+      <p>
+        To appreciate what Firebug changed, you have to picture debugging a web page in the early 2000s. You could view the page's source—the raw HTML the server had sent. That told you what had arrived, not what the page had become after its scripts had run and rearranged it. If your JavaScript misbehaved, the common trick was to make it pop up a little alert box at key moments saying roughly, "I got here and the total is 15." Then you would click OK and the next box would pop up. Developers sprinkled these through their code like breadcrumbs, and then had to remember to remove every single one before the site went live. There were a few specialist tools—a JavaScript debugger called Venkman existed as a Firefox add-on, and a small tool called Aardvark let you point at an element and see a little of its HTML—but they were scattered, and each did only one thing.
+      </p>
+
+      <p>
+        Firebug brought it all together in one panel at the bottom of the browser window. Hover over any part of the page and it would highlight that element and show you its HTML live, as it was right now, not as it had first arrived. Click on it and you would see every style rule that applied to it—which ones had won and which ones had been overruled. Change a color or a margin in the panel and the page changed instantly, so you could experiment without touching a file.
+      </p>
+
+      <p>
+        There was a console where scripts could quietly log messages instead of shouting with alert boxes, and where you could type JavaScript and run it against the live page. There was a proper debugger where you could pause a script on any line and look around. And there was a network panel that listed every file the page requested, how big each one was, and how long it took. Developers took to it quickly. For a whole generation, the first thing you did when a page looked wrong was open Firebug.
+      </p>
+
+      <p>
+        Something else happened that same month, three days after Hewitt's announcement: an engineer named Timothy Hatcher added a tool called Web Inspector to WebKit, the engine behind Safari. The two tools grew up side by side, borrowing good ideas from each other. By the end of 2006, Hewitt had made Firebug open source too. Over the following years, every major browser built tools like these directly into itself, so nobody needed an add-on anymore. In 2017, when Firefox moved to a new system for add-ons, Firebug was retired, and its ideas lived on in Firefox's own built-in tools. One of Firebug's earliest versions introduced a shortcut—the <kbd>F12</kbd> key—and today, on many desktop browsers, that same key opens a set of developer tools that are direct descendants of that panel from 2006.
+      </p>
+
+      <h2>A Diagnostic Socket for the Web</h2>
+
+      <p>
+        So let us open them and look around the way a frontend engineer might on an ordinary working day. The everyday picture is a car mechanic's diagnostic plug. A modern car has a little socket under the dashboard: plug in the right device and the car tells you everything—engine temperature, fuel mixture, which sensor failed and when. Developer tools are that socket for a web page.
+      </p>
+
+      <h3>Elements, Console, and Debugger</h3>
+
+      <p>
+        The first panel is usually the Elements panel. It shows the page's living structure, the DOM, as a tree you can fold and unfold. Hover over a line and the matching part of the page lights up, with its padding and margins tinted in different colors so you can see exactly where the space is going. This is where most layout puzzles get solved. Why is this button 10 pixels lower than its neighbor? You click it, and the panel shows you that a rule from a stylesheet three files away is adding a margin you never asked for. You can switch that rule off with a single click and watch the button jump into place. For Flexbox and Grid layouts, modern tools can even draw the invisible lines of the grid over the page so you can see the car-park markings from Chapter 4.
+      </p>
+
+      <p>
+        The second is the Console, where errors appear in red and where you can poke at the live page by typing small commands. Alongside it sits the Debugger, the grown-up replacement for those alert boxes. Remember the checkout from Chapter 2—the one that showed a total of $105? With the debugger, you would click beside the line that adds the price and the shipping, and the next time the page reached that line, it would freeze. Hover over the price, and the tool would show it to you in quotation marks—the telltale sign of text rather than a number. The mystery would be solved in under a minute without a single breadcrumb.
+      </p>
+
+      <h2>Reading a Network Waterfall</h2>
+
+      <p>
+        The third is the Network panel, and its centerpiece is the waterfall. Every file the page requests appears as a horizontal bar: where the bar starts shows when the request began, and how long it is shows how long it took. Stack all the bars in order and they cascade down and to the right like water falling over a series of ledges—hence the name.
+      </p>
+
+      <p>
+        Let us read one. Say the HTML arrives after 300 milliseconds. Only then can the browser read it and discover that it needs a stylesheet, so the stylesheet's bar starts at 300 and takes 200, finishing at 500. Only once the stylesheet arrives does the browser discover that it mentions a web font, so the font bar starts at 500 and takes 250, finishing at 750. Three bars, each starting only when the one before has finished—a staircase. And remember from Chapter 9 on fonts what that means: the text may be hidden or shown in a fallback until the font arrives at three quarters of a second.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">750 ms → 550 ms</span>
+        <p>
+          Adding a single preload hint in the HTML starts the font alongside the stylesheet at 300 ms, saving 200 ms—more than a quarter of the wait.
+        </p>
+      </blockquote>
+
+      <p>
+        The waterfall makes the problem obvious at a glance. The font could not start until the stylesheet was read. Nothing was wrong with the font or the stylesheet; the trouble was the order of discovery. So the engineer adds a small hint to the very top of the HTML telling the browser, "You will need this font. Start fetching it now." Engineers call that a preload. Now, as soon as the HTML arrives at 300, the browser starts on both the stylesheet and the font at once. The stylesheet finishes at 500, and the font finishes at 550. The text is ready at 550 milliseconds instead of 750—200 milliseconds saved, more than a quarter of the wait, from a one-line hint found by looking at a picture.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch15-network-waterfall"></figure>
+
+      <h2>Flame Charts and Memory Snapshots</h2>
+
+      <p>
+        The fourth panel is the Performance profiler, and it answers a different question: not what was downloaded, but what the device was doing. You press record, use the page for a few seconds, and press stop. The tool then draws a timeline of everything that happened—running scripts, working out styles, doing layout, painting. Frames that were delivered on time are marked, and frames that were missed stand out.
+      </p>
+
+      <p>
+        Say you notice that the page stutters when you click a filter button. You record a click, and the profile shows a single block of work 180 milliseconds long, flagged as a long task. At 60 frames a second, that is about 11 frames in which the screen could not update. Then you zoom in. Long tasks are drawn as stacks, which engineers call flame charts: at the top is the click handler, under it the functions it called, and under those the functions they called, each bar as wide as the time it took. Your eye goes straight to the widest bar near the bottom. Perhaps it is a function that sorts the whole product list every time even when only one filter changed, or the costly layout from Chapter 8 with all thousand rows having their positions worked out again. Finding the culprit, which once might have taken a day of guesswork, takes a minute.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">180 ms ≈ 11 frames</span>
+        <p>
+          A single 180 ms long task blocks the main thread for roughly 11 consecutive frames at 60 Hz, freezing every visual update until it finishes.
+        </p>
+      </blockquote>
+
+      <p>
+        There is a Memory panel, too, for a slower kind of trouble. Say a page gets gradually more sluggish the longer it stays open. An engineer opens and closes a popup window a hundred times, then takes a snapshot of memory. If each popup leaves 2 megabytes behind that nobody can ever use again, a hundred of them have claimed 200 megabytes. The snapshot shows the abandoned pieces still clinging on, and what is holding on to them.
+      </p>
+
+      <h2>Making the Invisible Visible</h2>
+
+      <p>
+        There is more, of course. The tools can pretend to be a phone, shrinking the window and simulating touch. They can slow the network down to a weak mobile signal so a developer on fast office fiber can feel what a commuter on a train feels. They can slow the processor, too, to imitate a cheap phone. And they can run automatic audits that score a page on speed and accessibility and list what to fix.
+      </p>
+
+      <p>
+        All of it serves one purpose: making the invisible visible. A web page is a busy little machine, working out styles, fetching files, and running scripts thousands of times a second. Developer tools are a window in its side, and they changed the profession. When you can see what is going on, you can learn quickly; a generation of frontend engineers taught themselves by opening the tools on sites they admired and looking at how they were built. By now we have seen almost the whole craft—the types and the layouts, the pieces and the moods, the motion, the letters, the pictures, the forms and the languages, the packing, the testing, and the looking inside. But there is one more problem, and it appears only when a product grows large: when there are dozens of teams, hundreds of screens, and thousands of buttons, how do you stop it all from drifting apart?
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="14-proving-it-works.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Proving It Works</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="16-a-shared-language.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">A Shared Language</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

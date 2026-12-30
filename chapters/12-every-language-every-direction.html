@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 12: Every Language, Every Direction — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Building for a multilingual web using CSS logical properties, LTR-to-RTL layout mirroring, non-mirrored media conventions, and locale-aware pluralization."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="12-every-language-every-direction">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 12 · Every Language, Every Direction</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 12</p>
+        <h1 class="chapter-title">Every Language, Every Direction</h1>
+        <p class="chapter-dek">
+          Building for a multilingual web using CSS logical properties, LTR-to-RTL layout mirroring, non-mirrored media conventions, and locale-aware pluralization.
+        </p>
+      </header>
+
+      <p>
+        In the 1980s at Apple in Cupertino, a software engineer named Mark Davis was working on a problem most of his colleagues never had to think about: how to make a computer write in Arabic and Hebrew. Davis co-wrote the Macintosh's system for handling different writing systems, and he wrote its Arabic and Hebrew support himself. Later, he became one of the co-founders of the Unicode Consortium, the group that gave every character in every script its own unique number.
+      </p>
+
+      <p>
+        He was also one of the main authors of something with a splendidly dry name: the Unicode Bidirectional Algorithm. That algorithm settles a matter that sounds simple and isn't. When a line of text contains words that run left to right and words that run right to left, the letters still have to appear on the screen in some order, and choosing that order takes real care. That is where this chapter begins.
+      </p>
+
+      <p>
+        Making software work in many languages is called internationalization—a word so long that engineers usually shorten it to <code>i18n</code>: the first letter, the last letter, and the 18 letters in between. It's one of the parts of front-end work that's easiest to underestimate. A product built in one language tends to assume, without anyone noticing, that every language works like that one. Then it's translated, and all the assumptions surface at once.
+      </p>
+
+      <h2>Direction and Mirroring</h2>
+
+      <p>
+        Let's start with direction. Arabic, Hebrew, Persian, and Urdu are written from right to left. A sentence starts at the right-hand edge and flows leftward. That much is easy to grasp. The trouble is that real text is mixed.
+      </p>
+
+      <p>
+        Say you're reading a Hebrew sentence about a new phone. Most of the words run right to left, but in the middle there's a brand name written in Latin letters and a model number. Those run left to right, even inside the Hebrew sentence. Inside the computer, the characters are stored in the order they were typed—the order you'd speak them. On the screen, they have to be arranged so the Hebrew reads right to left, the brand name reads left to right, and the whole thing makes sense to a Hebrew reader.
+      </p>
+
+      <p>
+        The bidirectional algorithm is the set of rules that does that arranging character by character, and every modern browser follows it. Most of the time it works invisibly, but front-end engineers learn its corner cases. A sentence that ends with an English word and a full stop, for example, can end up with the full stop in a surprising place because the algorithm has to guess which direction a punctuation mark belongs to. HTML has small hints that let you tell the browser: this bit of text is its own island with its own direction—and the guessing goes away.
+      </p>
+
+      <h3>Mirroring the Room, Not the Clock</h3>
+
+      <p>
+        Text is only the beginning, though. When a page is shown in Arabic or Hebrew, the whole layout should usually mirror as if you were seeing it in a looking glass. The navigation that sat on the left moves to the right. The back arrow, which pointed left, now points right, because "back" means toward where you came from, and in a right-to-left language you came from the right. A progress bar fills from right to left. Even the little arrow beside a menu item that opens a submenu flips over.
+      </p>
+
+      <p>
+        But not everything mirrors, and this is where judgment comes in. A clock face still runs clockwise. A phone number is still written left to right. Many design guidelines leave media controls like play and fast-forward unflipped because they describe the direction of time on a tape rather than the direction of reading. Mirroring a page is less like flipping a photograph and more like rearranging a room for a left-handed person: the desk moves, the light switch stays put.
+      </p>
+
+      <p>
+        For years, this was painful in CSS because everything was written in terms of left and right: leave a margin on the left, float this to the right. Every one of those had to be reversed by hand for right-to-left pages. Newer CSS lets you say <code>start</code> and <code>end</code> instead: leave a margin at the start of the line, put the icon at the end. In English, <code>start</code> means left; in Arabic, <code>start</code> means right. Write the layout once in terms of <code>start</code> and <code>end</code>, and it mirrors itself. The Flexbox and Grid layouts from earlier chapters already think this way, which is a large part of why they made international work so much easier.
+      </p>
+
+      <h2>Plurals Beyond One and Many</h2>
+
+      <p>
+        Next, plurals—and here, every language has its own surprises. In English, a file counter needs just two forms: one file; everything else is files (zero files, two files, 100 files).
+      </p>
+
+      <p>
+        Polish needs more. The word for file is <em>plik</em>. One file is <em>jeden plik</em>. Two, three, or four files take another form: <em>pliki</em>. Five files takes a third form again: <em>plików</em>. And it doesn't stop there: 12, 13, and 14 take the <em>plików</em> form even though they end in 2, 3, and 4, but 22 goes back to <em>pliki</em>, and 102 is <em>pliki</em> again, while 112 is <em>plików</em>. The rule, roughly, is that numbers ending in 2, 3, or 4 take one form unless they end in 12, 13, or 14, and most others take another.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">6 forms</span>
+        <p>
+          English gets by with 2 plural forms. Polish uses 3 with tricky teenage exceptions (12, 13, 14 → <em>plików</em>). Arabic has 6 distinct plural forms, including dedicated forms for zero, one, and exactly two.
+        </p>
+      </blockquote>
+
+      <p>
+        Arabic has six plural forms, including special forms for zero, for exactly one, and for exactly two. Japanese and Chinese, on the other hand, don't change the noun for quantity at all. Now you can see the trouble with the obvious approach: an engineer who writes "if the count is one, say <em>file</em>; otherwise say <em>files</em>" has built a counter that's wrong in Polish for a great many numbers and in Arabic for most of them.
+      </p>
+
+      <p>
+        The fix is to never build plural rules yourself. A shared project called the Common Locale Data Repository, run by the Unicode Consortium, collects these rules for hundreds of languages. Browsers have the rules built in, and a front-end engineer can ask: "For this number in this language, which plural category does it belong to?" The translator then writes one sentence for each category. The code never needs to know Polish.
+      </p>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch12-rtl-plurals"
+        aria-label="Interactive RTL layout mirroring and pluralization lab"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">LTR ↔ RTL Mirroring &amp; Plural Counter</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Toggle between LTR and RTL to see logical properties flip navigation, back arrows, and progress bars while clocks and phone numbers stay fixed. Step through Polish, Arabic, and English counts to inspect plural categories.
+        </figcaption>
+      </figure>
+
+      <h2>Dates, Numbers, and Names</h2>
+
+      <p>
+        Dates are their own small minefield. Take the date written as <code>03/04/2026</code>. In the United States, that's March 4th. In Britain, most of Europe, and much of the world, it's the 3rd of April. A booking site that gets this wrong can send someone to an airport a month early or a month late.
+      </p>
+
+      <p>
+        Numbers, too. In the United States, 1,234,567 and 89 hundredths is written with commas between the thousands and a dot before the decimals (<code>1,234,567.89</code>). In Germany, it's the other way round: dots between the thousands and a comma before the decimals (<code>1.234.567,89</code>). In France, the thousands are separated by small spaces (<code>1 234 567,89</code>). And in India, the digits are often grouped differently altogether, in a system of lakhs and crores: counting from the right, the first comma comes after three digits and the rest after every two (<code>12,34,567.89</code>). The same number written four different ways—all of them correct. Again, browsers know these rules, and a good front-end engineer asks the browser to format the number for the reader's language rather than gluing commas in by hand.
+      </p>
+
+      <p>
+        Names hold surprises, too. A form with one box for a first name and another for a last name quietly assumes that everyone has exactly two names in that order. In Hungary, China, Japan, and Korea, the family name usually comes first. Many people have a single name, and many have several. A careful international form often asks just for your full name, as you'd write it, and perhaps separately for what you'd like to be called.
+      </p>
+
+      <h2>When Text Grows</h2>
+
+      <p>
+        Then there's length. Translated text is almost never the same length as the original. IBM once published guidance for planning around this: short English phrases up to about 10 characters could grow by two or three times in translation; longer passages over 70 characters grew by about a third.
+      </p>
+
+      <p>
+        A button that says "Save" (four letters) becomes <em>Speichern</em> in German (nine letters)—two and a quarter times as long. On a tight toolbar, that's the difference between a button that fits and one whose text spills out or gets cut off. Some words grow far more. The W3C, the web's standards body, once pointed to a photo site where the English label "Views" became <em>visualizzazioni</em> in Italian: five letters became 15, three times the length. And German loves compound words: an English menu item reading "input processing features" becomes a single unbroken German word 30 letters long (<em>Eingabeverarbeitungsfunktionen</em>) that won't wrap onto a second line no matter how narrow the box.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">2× to 3×</span>
+        <p>
+          According to IBM's localization guidance, short English UI labels under 10 characters can expand to two or three times their original length when translated.
+        </p>
+      </blockquote>
+
+      <p>
+        This is exactly why the flexible layouts from earlier chapters matter so much. A layout built from fixed widths breaks the first time it meets German. A layout built from relationships—share the space, wrap when needed—simply makes room.
+      </p>
+
+      <p>
+        Many teams test for all this before a single real translation arrives, using a trick called pseudolocalization. The English text is automatically lengthened, decorated with accents, and wrapped in brackets, and sometimes flipped to run right to left. "Save" might become something like <code>[Šåvé]</code> with extra padding around it. It looks silly, but it immediately shows every button that's too narrow, every piece of text someone forgot to make translatable, and every layout that breaks when the page reads the other way.
+      </p>
+
+      <h2>Feeling at Home</h2>
+
+      <p>
+        Done well, all of this is invisible to the reader. A woman in Warsaw sees the right word for her 22 files. A man in Cairo sees a page that flows naturally from right to left. A family in Mumbai sees prices grouped the way they've always written them. They don't notice the craft; they just feel at home.
+      </p>
+
+      <p>
+        So now our interface has been built, laid out, animated, filled with fonts and pictures, made friendly to type into, and taught to speak every language. But all of it still lives in hundreds or thousands of separate files on a developer's laptop. Before any of it reaches your phone, it has to be packed up for the journey.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="11-forms-people-can-finish.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Forms People Can Finish</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="13-bundlers-and-code-splitting.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Bundlers and Code Splitting</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+
+  <!-- Phase 3: include the chapter's lab script when implemented
+  <script src="../scripts/labs/ch12-rtl-plurals.js" defer></script>
+  -->
+</body>
+</html>

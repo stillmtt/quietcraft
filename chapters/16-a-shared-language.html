@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 16: A Shared Language — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Layering primitive and semantic design tokens to give designers and engineers one coherent, themeable vocabulary across an entire interface."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="16-a-shared-language">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 16 · A Shared Language</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 16</p>
+        <h1 class="chapter-title">A Shared Language</h1>
+        <p class="chapter-dek">
+          Layering primitive and semantic design tokens to give designers and engineers one coherent, themeable vocabulary across an entire interface.
+        </p>
+      </header>
+
+      <p>
+        On the 25th of June 2014, at Google's yearly developer conference in San Francisco, the company's vice president of design, Matias Duarte, walked on stage to introduce something Google called Material Design. Google had a problem that every large company eventually faces. It made hundreds of products—search, mail, maps, calendars, documents, phone software—built by different teams at different times, and they did not look or feel like members of the same family. Buttons were different shapes, menus opened in different ways, and a person moving from one Google app to another had to relearn small things every time.
+      </p>
+
+      <p>
+        Material Design was an attempt to give all of them one shared language. At its heart was a metaphor, and an unusually physical one: paper and ink. The designers had studied real paper. They cut out shapes, laid sheets on top of one another, and watched how light fell across them and where the shadows gathered. They noticed how paper moves—sliding into place rather than twirling or melting. Those observations became rules: every surface on the screen behaved like a sheet of paper sitting at a particular height above the one beneath it, casting a soft shadow that showed how high it was. As Duarte put it, more or less, the seams and shadows tell you what you can touch.
+      </p>
+
+      <p>
+        The metaphor was the charming part, but the lasting part was something plainer. Material came with a detailed rulebook and, crucially, a library of ready-made components that any developer could use: buttons, cards, menus, dialogs, and text fields, each one designed, documented, and built to behave the same way everywhere. Less than two years after the launch, Google said that more than a million apps had adopted the system. That is what engineers call a design system—a shared set of decisions turned into reusable pieces so that a hundred teams can build a hundred screens and have them all feel like one product.
+      </p>
+
+      <h2>A Shared Grammar and Vocabulary</h2>
+
+      <p>
+        The everyday picture is a language. Imagine a large company where every department wrote its letters in a slightly different dialect. Some say "color," some say "colour"; some sign off warmly, some coldly. Every letter is understandable, but together they feel like they came from 20 different companies. A design system is the company's shared grammar and vocabulary. It leaves what to say up to you and settles how to say it, so that everyone sounds like themselves and like each other at the same time.
+      </p>
+
+      <p>
+        You have already met many of its ingredients: the components from Chapter 5 are its words, the grid from Chapter 4 is its page layout, and the fonts are its handwriting. What the design system adds is a shared agreement about all of them. And underneath it all sits one particularly clever idea, which brings us to a team at Salesforce.
+      </p>
+
+      <h2>Design Tokens: One Value, Every Platform</h2>
+
+      <p>
+        Also around 2014, Salesforce was building a design system of its own called Lightning, and the team kept running into the same headache. Their products ran on the web, on iPhones, and on Android phones, each with its own code. A single brand color—a particular shade of blue—had been typed in by hand in hundreds of places across all three.
+      </p>
+
+      <p>
+        Let us put a number on it. Say that blue appears in 214 places in the web code, and in roughly as many places in each phone app. Three platforms, 214 each: 642 places to change if the company ever adjusts its blue. And if even a few are missed, the product ends up with two slightly different blues side by side—precisely the kind of drift a design system exists to prevent.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">214 × 3 = 642 → 1</span>
+        <p>
+          Without tokens, adjusting one brand blue across web, iOS, and Android means 642 edits. With a token, the value lives in a single central place.
+        </p>
+      </blockquote>
+
+      <p>
+        A designer on the team, Jina Anne, put a name to the solution: design tokens. A design token is a named value stored in one central place. Instead of writing the blue itself in 642 places, every place says, "Use the token called <code>primary-action-color</code>." The token's value—the actual blue—is written down exactly once. From there, a tool reads the tokens and produces whatever each platform needs: style rules for the web, settings for the iPhone app, settings for Android. Change the blue in the token file, run the tool, and all 642 places update together. At Salesforce, the tool that did this job was called Theo. It is like a recipe book where, instead of writing 200 grams of sugar in every recipe, each one says "the usual amount of sugar." Decide one day that the usual amount should be a little less, and every cake in the book changes at once.
+      </p>
+
+      <h3>Primitive and Semantic Layers</h3>
+
+      <p>
+        Tokens go beyond colors. There are tokens for spacing, often arranged as a small scale of steps like 4, 8, 16, 24, and 32 pixels so that gaps throughout a product come from the same short list rather than whatever number someone happened to type. There are tokens for font sizes, for the roundness of corners, for the height of shadows, and for how long animations should take.
+      </p>
+
+      <p>
+        Tokens can also be layered, and that is where they become truly powerful. At the bottom are plain facts—primitives—like this particular blue. Above them are meanings—semantic tokens—like primary action color or warning background. Components only ever use the meanings. Now dark mode, which once meant redesigning every screen, becomes a matter of swapping values. Say a product has 12 color meanings: in the light theme, each points to one set of plain colors; in the dark theme, each points to another. Twelve meanings, two themes, 24 values to choose carefully—and every button, card, and menu in the product follows along without a single component being touched. The idea spread well beyond Salesforce. In 2019, a community group was formed at the W3C, the web standards body, to agree on a common format for design tokens so that tools from different companies could share them.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch16-design-tokens"></figure>
+
+      <h2>Quieter Gifts and Living Systems</h2>
+
+      <p>
+        A design system also carries quieter gifts—accessibility, for one. If the shared button component is built properly, with a clear outline when it is reached by keyboard, a name a screen reader can announce, and colors with enough contrast, then every team that uses it gets those things for free. Fix a flaw once in the shared component, and it is fixed on every screen that uses it.
+      </p>
+
+      <p>
+        The best design systems are treated as products in their own right. They have a small team that looks after them, a website that explains every piece with examples, and version numbers like the editions of a dictionary. When the system changes, teams can see exactly what changed and move to the new edition when they are ready. And the system listens: when three different teams build the same kind of date picker on their own, that is a sign the shared vocabulary is missing a word, and the date picker gets added.
+      </p>
+
+      <p>
+        There is a balance to strike, of course. A system that is too loose stops holding things together; one that is too strict starts to feel like a uniform, and designers chafe against it. The good ones offer firm rules for the things that should never vary and room to play everywhere else. A design system, in the end, is the frontend engineer's craft scaled up from a single screen to a whole organization—where the designer's intentions and the engineer's components meet and agree to stay in step.
+      </p>
+
+      <h2>The Thread Running Through It All</h2>
+
+      <p>
+        And with that, our journey is nearly complete. We began in Sunnyvale in 2006 with Nate Koechley and the quiet admission that no frontend engineer controls the stage—only the script and the crew. Then came Anders Hejlsberg and TypeScript, which caught a checkout that was about to charge $105 instead of $15. We shared a shelf between three boxes with Flexbox and painted the lines of a 12-column car park with Grid.
+      </p>
+
+      <p>
+        Next, we built interfaces from Lego bricks with Alex Russell's Web Components. We hung one calendar on the kitchen wall with Dan Abramov's Redux and gave our login form its moods with David Harel's statecharts, born in the cockpit of a fighter jet. To keep motion smooth, we moved sheets of paper rather than rearranging the desk. We watched letters arrive, invisible or flashing, and sliced fonts into small pieces. We shrank a 12-million-pixel photo for a phone that needed fewer than a million.
+      </p>
+
+      <p>
+        Our forms learned to wait politely before pointing out a mistake. We counted Polish files and mirrored pages for readers of Arabic and Hebrew. We packed it all with Webpack and Vite, proved it worked with robots that click, and looked inside with the tools that grew from Joe Hewitt's Firebug. And now, a shared language that holds it all together.
+      </p>
+
+      <p>
+        If there is one thread running through all of it, it is this: frontend engineering is the art of caring about someone you will never meet—a person on a slow train, on a five-year-old phone, in a language you do not speak, who is tired and in a hurry and just wants to book the appointment or pay the bill and go to bed. Every technique in these chapters exists for that person, and when it all works, they will never know any of it was there.
+      </p>
+
+      <p>
+        Somewhere right now, someone is tapping a button on a cracked screen in a dim kitchen. The button answers instantly. The words appear without a flicker. The page bends to fit the phone and speaks the right language. The form remembers what was typed, and the payment goes through once, not twice. They put the phone down and turn out the light, and they never give it a second thought. That is the craft working exactly as it should.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="15-looking-inside.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Looking Inside</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

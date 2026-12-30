@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 07: Machines with Moods — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Eliminating impossible interface states by replacing entangled boolean flags with explicit finite state machines and hierarchical statecharts."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="07-machines-with-moods">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 07 · Machines with Moods</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 07</p>
+        <h1 class="chapter-title">Machines with Moods</h1>
+        <p class="chapter-dek">
+          Eliminating impossible interface states by replacing entangled boolean flags with
+          explicit finite state machines and hierarchical statecharts.
+        </p>
+      </header>
+
+      <p>
+        Late in 1982, a young computer scientist at the Weizmann Institute in Israel named David
+        Harel met an engineer called Jonah Lavi from Israel Aircraft Industries. Lavi's team was
+        building the avionics for a new fighter jet, also called the Lavi, and they had a problem
+        that had less to do with aircraft than with describing behavior.
+      </p>
+
+      <p>
+        Harel began spending one day a week with the team as a consultant. The engineers were
+        extremely talented, as he later described them, but the specification of how the cockpit
+        systems should behave was spread across a heavy two-volume document. When someone asked a
+        precise question—like what happens if the pilot presses this button while the radar is in
+        that mode—people would open the document to a particular page and search. Often the answer
+        was not quite there. The subcontractors who had to build from it found it hard to follow
+        and, in places, inconsistent.
+      </p>
+
+      <p>
+        What Harel noticed was that the engineers already thought in a particular way. They talked
+        constantly about modes: the radar is in this mode, the weapon system is in that mode, when
+        the pilot does this, we switch modes. That way of thinking had a mathematical name: a
+        <em>finite state machine</em>.
+      </p>
+
+      <h2>The Washing Machine Rule</h2>
+
+      <p>
+        The everyday version is your washing machine. At any moment, a washing machine is in
+        exactly one mood. It might be idle, waiting for you. It might be filling with water, or
+        washing, or rinsing, or spinning. It is never washing and spinning at once. It is always
+        in one state, and it moves from state to state when something happens.
+      </p>
+
+      <p>
+        And here is the important part: the same button means different things depending on the
+        mood. Press the door release while the machine is idle and the door opens. Press it while
+        the drum is spinning at full speed and nothing happens at all; the machine simply ignores
+        you until it is safe. That is deliberate. In some moods, some requests make sense, and in
+        others, they do not. A state machine writes all of that down exactly: a list of states, a
+        list of events that can happen, and a table saying, for each state, which events cause a
+        move and where to.
+      </p>
+
+      <h2>Depth and Independence</h2>
+
+      <p>
+        Harel's trouble was that ordinary state machines become unmanageable as they grow. A real
+        cockpit has dozens of systems, each with many modes, and they all run at the same time.
+        Drawn as one flat diagram, the number of states explodes. So he invented a richer kind of
+        diagram. He called it a <em>statechart</em>.
+      </p>
+
+      <p>
+        Statecharts added two big ideas to the old state machine. The first was <em>depth</em>. A
+        state could contain smaller states inside it, like rooms inside a house. You could say the
+        aircraft is in flight, and inside "in-flight" there are several sub-modes. Anything true
+        of in-flight in general—like a rule about the landing gear—only needs to be written once
+        at the level of the house, rather than repeated in every room.
+      </p>
+
+      <p>
+        The second idea was <em>independence</em>. Some parts of a system have moods that do not
+        affect each other. Harel drew those side by side, separated by a dashed line, each running
+        on its own.
+      </p>
+
+      <h3>A Music Player Example</h3>
+
+      <p>
+        Let us see why that matters with a small example far from any cockpit: a music player on
+        your phone. The playback can be in three states: stopped, playing, or paused. The volume,
+        say, has four settings: muted, low, medium, and high. In an old-style flat state machine,
+        you would need a separate state for every combination: stopped and muted, stopped and low,
+        playing and muted, and so on. That is 3 × 4 = 12 states, with arrows tangled between all
+        of them.
+      </p>
+
+      <p>
+        In a statechart, you draw playback in one region with its three states and volume in
+        another with its four, and put a dashed line between them. Now 3 + 4 = 7 states, and the
+        diagram stays readable. Add a third independent feature—say shuffle on or off—and the flat
+        machine doubles to 24 states, while the statechart just adds two more boxes.
+      </p>
+
+      <p>
+        Harel wrote his first paper on statecharts in late 1983. It did not have an easy journey;
+        several leading journals turned it down, one of them with the verdict that it did not make
+        a specific contribution in any area. It was finally published in July 1987 in a journal
+        called <em>Science of Computer Programming</em>. Over the following decades, it was cited
+        again and again, and statecharts were later folded into UML, a widely used standard for
+        drawing the designs of software.
+      </p>
+
+      <p>
+        There is a nice story Harel told from those early days. An Air Force pilot from the
+        customer's side who had never seen a state diagram in his life looked over one of the
+        team's statecharts and spotted a mistake in it. If the story is as Harel remembered it,
+        that was the whole point: a picture of behavior that a pilot could check was worth more
+        than a thousand pages that only the authors could read.
+      </p>
+
+      <h2>Impossible States on the Web</h2>
+
+      <p>
+        All of this turns out to matter a great deal on the web, because interfaces are full of
+        moods. Let us take the most ordinary screen there is: a login form, with an email box, a
+        password box, and a button that says "Sign in." Many developers, when they build this,
+        keep track of what is going on with a handful of yes-or-no flags. Is it submitting? Yes or
+        no. Did it succeed? Yes or no. Is there an error? Yes or no.
+      </p>
+
+      <p>
+        Three flags, each yes or no, gives 2 × 2 × 2 = 8 possible combinations. Only some of those
+        combinations make sense. There is the one where all three are no: that is the form waiting
+        quietly for you. Then there are the three where exactly one flag is yes: submitting,
+        succeeded, failed. That is 4 sensible combinations out of 8.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">4 of 8</span>
+        <p>
+          Three boolean flags allow eight combinations—half of which are impossible states like
+          "succeeded and failed at the same time." A state machine names only the four valid moods.
+        </p>
+      </blockquote>
+
+      <p>
+        The other four are nonsense: submitting and succeeded at the same time; succeeded and
+        failed at the same time; all three at once. Those are what engineers call <em>impossible
+        states</em>. The trouble is that nothing in the code actually forbids them. A small slip
+        in the code—like forgetting to switch off the error flag after a successful retry—and the
+        screen shows a green welcome message right beside a red error saying your password was
+        incorrect.
+      </p>
+
+      <h3>Four States, Five Arrows</h3>
+
+      <p>
+        Now let us draw it as a state machine instead. There are four states: <code>idle</code>,
+        <code>submitting</code>, <code>success</code>, and <code>error</code>. The form is always
+        in exactly one of them. Like the washing machine, the nonsense combinations cannot even be
+        described. And there are four events: <code>submit</code> when you press the button,
+        <code>succeeded</code> when the server says yes, <code>failed</code> when the server says
+        no, and <code>edit</code> when you change what is in the boxes.
+      </p>
+
+      <p>
+        Four states and four events make 16 possible pairings, but only a handful of them lead
+        anywhere. From <code>idle</code>, <code>submit</code> moves the form to
+        <code>submitting</code>. From <code>submitting</code>, <code>succeeded</code> moves to
+        <code>success</code> and <code>failed</code> moves to <code>error</code>. From
+        <code>error</code>, <code>edit</code> takes you back to <code>idle</code>, and
+        <code>submit</code> takes you straight back to <code>submitting</code> to try again. That
+        is five arrows. Every one of the other 11 pairings does nothing at all.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch07-statechart"></figure>
+
+      <p>
+        And look at one of the pairings we left out: <code>submit</code> while already
+        <code>submitting</code>. In the old flag-based version, an impatient double press on the
+        button might send your password to the server twice and perhaps create two orders or two
+        accounts. In the state machine, pressing submit while submitting is simply ignored, the
+        same way the washing machine ignores the door button mid-spin. The bug cannot happen
+        because there is no arrow for it.
+      </p>
+
+      <p>
+        That is the quiet power of the approach. Instead of guarding against every bad combination
+        one by one, you describe the good paths, and everything else is excluded by default. It is
+        also a picture you can show to anyone. A designer can look at the four boxes and five
+        arrows and say, "Wait, what should happen if the network drops entirely?" A tester can
+        walk every arrow one at a time. A new engineer can understand the whole form in a minute.
+      </p>
+
+      <h2>Statecharts on Paper and in Code</h2>
+
+      <p>
+        For many years, statecharts lived mostly in embedded systems—in cars, aircraft, and
+        medical devices—where mistakes in behavior are expensive. In frontend engineering, they
+        arrived later. A developer named David Khourshid became one of their most energetic
+        champions, and his library XState brought Harel's diagrams to JavaScript, complete with
+        depth and independent regions, along with a tool for seeing your app's behavior drawn as a
+        chart.
+      </p>
+
+      <p>
+        You do not need a library to use the idea, though—even on a piece of paper before writing
+        a line of code. A frontend engineer can sketch the moods of a screen: loading, empty,
+        showing results, showing an error, offline, and the arrows between them. Doing that sketch
+        usually reveals a mood the designer forgot. The empty state with no results at all is a
+        classic; so is the screen that appears when you come back online after losing your
+        connection halfway through.
+      </p>
+
+      <p>
+        Harel's idea of depth helps here, too. You can wrap all four of the login form states
+        inside one larger state called <code>online</code>, and draw a single arrow out of it to a
+        state called <code>offline</code>. If the connection drops, that one arrow applies whether
+        the form was idle, submitting, showing success, or showing an error. Without depth, you
+        would need four separate arrows—and sooner or later, someone would forget one of them.
+      </p>
+
+      <p>
+        So now our interface knows where its facts live from the last chapter, and what mood it is
+        in from this one. When something changes, the screen redraws. But redrawing is not free.
+        Every change on a screen is work for the device, and if the work takes too long, you feel
+        it as a tiny hitch in a scroll or a stutter in an animation. Keeping that motion silky
+        smooth turns out to be a craft all of its own.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="06-where-does-the-truth-live.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Where Does the Truth Live?</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="08-smooth-as-glass.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Smooth as Glass</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

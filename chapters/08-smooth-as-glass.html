@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 08: Smooth as Glass — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Inside the browser rendering pipeline: 16.67ms and 8.33ms frame budgets, requestAnimationFrame synchronization, and compositor-only transform and opacity motion."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="08-smooth-as-glass">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 08 · Smooth as Glass</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 08</p>
+        <h1 class="chapter-title">Smooth as Glass</h1>
+        <p class="chapter-dek">
+          Inside the browser rendering pipeline: 16.67 ms and 8.33 ms frame budgets,
+          <code>requestAnimationFrame</code> synchronization, and compositor-only
+          <code>transform</code> and <code>opacity</code> motion.
+        </p>
+      </header>
+
+      <p>
+        In August 2010, a Mozilla engineer named Robert O'Callahan, working from New Zealand,
+        wrote a short post on his blog about a new experiment in Firefox. It had a long, slightly
+        clumsy name—<code>requestAnimationFrame</code>—and a few days later, Mozilla's developer
+        blog shared it with a wider audience. O'Callahan had proposed it, and his colleague Boris
+        Zbarsky had built it. It shipped in a test version of Firefox 4, and its purpose was to
+        fix something that had been subtly wrong with animation on the web for years.
+      </p>
+
+      <h2>The Frame Budget and Jank</h2>
+
+      <p>
+        To see what was wrong, we need to talk about time. Most screens redraw themselves about
+        60 times a second. Divide a second by 60, and each frame gets a little under 17
+        thousandths of a second—about 16.67 milliseconds. A browser spends that time working out
+        layout, painting pixels, and stacking layers together. Here we will take that budget as
+        given and ask a frontend engineer's question: how to make motion on a page feel truly
+        smooth.
+      </p>
+
+      <p>
+        When the work for a frame does not finish in time, the screen has nothing new to show, so
+        it shows the old picture again. A frame is dropped. Do that once in a while, and almost
+        nobody notices. Do it repeatedly during a scroll or an animation, and the motion starts
+        to catch and stutter like a film where someone has cut out random frames. Engineers have a
+        pleasingly blunt word for this: they call it <em>jank</em>.
+      </p>
+
+      <h3>Why Timers Lurch</h3>
+
+      <p>
+        Before O'Callahan's change, the usual way to animate something with JavaScript was to set
+        a timer: every 10 thousandths of a second, say, move the box a little to the right. The
+        trouble is that the timer had no idea when the screen was going to redraw. It ticked to
+        its own rhythm, and the screen refreshed to another.
+      </p>
+
+      <p>
+        Let us put numbers on that mismatch. Say the timer fires every 10 milliseconds, and the
+        screen refreshes every 16⅔ milliseconds. Over a tenth of a second, the timer fires 10
+        times, while the screen draws only 6 frames. Four of the box's positions are calculated
+        and then never seen at all—that is wasted work.
+      </p>
+
+      <p>
+        Worse, the steps do not land evenly. Count how many timer ticks fall inside each frame:
+        the first frame catches 1 tick, the second catches 2, then 2, then 1, then 2, then 2. So
+        the box moves one step, then two steps, then two, then one on screen. That is a box that
+        lurches. Its speed seems to flicker, even though the code moves it by exactly the same
+        amount every time. The eye is very good at noticing uneven motion, and this is exactly
+        the sort of judder it catches.
+      </p>
+
+      <p>
+        There were other problems, too. If you switched to another tab, the timer kept ticking
+        away, animating something nobody could see and draining the battery of your laptop for
+        nothing.
+      </p>
+
+      <h2>Synchronizing with the Screen</h2>
+
+      <p>
+        <code>requestAnimationFrame</code> was a simple change in point of view. Instead of the
+        page saying, "Run this every 10 milliseconds," it said to the browser, "Please call me
+        just before you draw the next frame." Now the work and the screen are in step: one update
+        for every frame drawn, with no wasted positions and no lurching. And because the browser
+        is in charge of the timing, it can pause the work completely when the tab is hidden or slow
+        it down if the device is struggling.
+      </p>
+
+      <p>
+        It is like the difference between a drummer who keeps their own time and ignores the band,
+        and one who watches the conductor's baton. The first might be playing perfectly steadily,
+        and it still sounds wrong. Other browsers adopted the idea, and it became a standard part
+        of the web. Today, nearly every smooth animation driven by JavaScript is built on it.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">16.67 ms / 8.33 ms</span>
+        <p>
+          At 60 Hz, every frame gets 16⅔ milliseconds. At 120 Hz, that budget is cut in half to
+          8⅓ milliseconds—and <code>requestAnimationFrame</code> adapts automatically.
+        </p>
+      </blockquote>
+
+      <p>
+        It also turned out to be ready for screens nobody had in mind in 2010. Many phones and
+        monitors now refresh 120 times a second. Divide a second by 120, and each frame gets about
+        8⅓ milliseconds—half the old budget. A page that hardcoded its timer to the old rhythm
+        would now be running at the wrong speed. A page that simply asks to be called before each
+        frame gets twice as many calls, and its motion becomes twice as fine without anyone
+        changing a line.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch08-frame-timeline"></figure>
+
+      <h2>Moving Sheets of Paper, Not the Desk</h2>
+
+      <p>
+        But timing is only half of smoothness. The other half is how much work each frame needs.
+        Let us take a common situation: a long list of 1,000 messages, and at the top a panel that
+        slides open to show a search bar. The designer wants it to open gently over 300
+        milliseconds. At 60 frames a second, 300 milliseconds is 18 frames—18 chances to show the
+        panel a little more open.
+      </p>
+
+      <p>
+        The obvious way to animate it is to change the panel's <code>height</code> a few pixels
+        bigger each frame. But think about what <code>height</code> means. When the panel grows
+        taller, everything below it has to move down. All 1,000 messages need their positions
+        worked out again. That is layout, and it has to happen every single frame of the
+        animation. Say laying out each message takes 20 hundredths of a millisecond (0.20 ms).
+        A thousand messages make 20 milliseconds of layout every frame before the browser has even
+        started painting.
+      </p>
+
+      <p>
+        The frame budget was 16⅔ milliseconds, so no frame can make its deadline. If each frame
+        with painting takes around 25 milliseconds, the browser manages only about 12 frames in
+        those 300 milliseconds instead of 18. A third of the animation never appears. The panel
+        shudders open, and on a slower phone, it is worse.
+      </p>
+
+      <h3>Transform and Opacity</h3>
+
+      <p>
+        Now here is the frontend engineer's trick. Instead of changing the panel's height, you
+        leave the layout alone and move the panel with a <code>transform</code>. Slide it into
+        view from above, as if you were moving a sheet of paper across a desk without changing
+        anything about the desk. Browsers can often give an element like that its own layer—a
+        separate painted sheet. To move it, the browser can skip layout and painting altogether
+        and just shift the sheet and stack the layers together again, a job that is usually
+        handed to the graphics chip and can take well under a millisecond.
+      </p>
+
+      <p>
+        The same is true of fading something in or out by changing its <code>opacity</code>, its
+        see-throughness. The sheet is already painted; only its transparency changes when the
+        layers are combined. So the rule of thumb that frontend engineers repeat to each other is
+        short: if you can, animate <code>transform</code> and <code>opacity</code>, and treat
+        anything that changes size or position in the layout as expensive. With that change, our
+        panel animation costs a sliver of each frame. All 18 frames arrive on time, and the panel
+        glides.
+      </p>
+
+      <p>
+        There is a further gift hidden in this. In many browsers, that final stacking of layers is
+        handled by a separate worker from the one running the page's JavaScript. So even if the
+        main part of the page is briefly busy—say, processing a big batch of new messages—a
+        <code>transform</code> animation can often keep moving smoothly while it waits. It is
+        like a stage crew sliding a painted backdrop across the stage on rails: the actors can be
+        in the middle of a complicated scene, and the scenery still glides past at its steady pace
+        because it is on its own track.
+      </p>
+
+      <h2>Passive Listeners, Long Tasks, and Respecting Motion</h2>
+
+      <p>
+        Scrolling holds a subtler trap. When a page listens for your finger on the screen, the
+        browser faces a dilemma: the page's code might want to stop the scroll, perhaps to drag a
+        slider instead. So in the old arrangement, the browser had to wait for that code to finish
+        before it dared move the page at all. If the code was slow, the scroll felt sticky, as if
+        the page were wading through mud. Around 2016, browsers added a way out. A page can now
+        promise, when it starts listening, that it will never cancel the scroll. Engineers call
+        that a <em>passive listener</em>. With that promise in hand, the browser scrolls straight
+        away and runs the page's code alongside, and the stickiness disappears.
+      </p>
+
+      <p>
+        Engineers also learned to watch for something called <em>long tasks</em>. A browser's main
+        thread—the worker that runs your JavaScript and does most of the layout—can do only one
+        thing at a time. If a single piece of work takes more than about 50 milliseconds, that is
+        three frames gone, and any tap or key press during it has to wait. A common fix is to
+        break a big job into small slices and let the browser draw a frame between each slice,
+        like a cook who stirs the sauce between chopping each onion rather than chopping the whole
+        sack first.
+      </p>
+
+      <p>
+        Smoothness, finally, has a human side. For most people, motion helps: a panel that slides
+        in shows you where it came from, and a card that shrinks into a basket tells you where
+        your item went. But for some people—especially those with certain inner-ear and balance
+        conditions—large, sweeping motion on a screen can bring on dizziness or nausea. Phones and
+        computers now offer a setting, often called Reduce Motion, and pages can read it. A
+        careful frontend engineer respects it, swapping big slides and zooms for gentle fades or
+        no animation at all.
+      </p>
+
+      <p>
+        So smooth motion comes down to a few habits. Do your work in step with the screen. Keep
+        each frame's work small. Move sheets of paper rather than rearranging the desk. And let
+        people turn the motion down if it does not suit them. Of all the things that move and
+        change on a screen, though, the most common are letters. Every word you read on a page was
+        drawn by a font—and for a long time, the web could only use the handful of fonts that
+        happened to be installed on your own computer.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="07-machines-with-moods.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Machines with Moods</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="09-letters-on-screen.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Letters on Screen</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

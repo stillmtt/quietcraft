@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 05: Building with Pieces — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Structuring interfaces into isolated component trees and Shadow DOM boundaries to defeat style leakage and the compounding risk of duplicated code."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="05-building-with-pieces">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 05 · Building with Pieces</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 05</p>
+        <h1 class="chapter-title">Building with Pieces</h1>
+        <p class="chapter-dek">
+          Structuring interfaces into isolated component trees and Shadow DOM boundaries to defeat
+          style leakage and the compounding risk of duplicated code.
+        </p>
+      </header>
+
+      <p>
+        In October 2011, at a conference for frontend developers in Amsterdam called Fronteers, a
+        Google engineer named Alex Russell stood up to give a talk with a rather technical title:
+        <em>Web Components and Model-Driven Views</em>. Russell had spent years on the other side
+        of the problem he was about to describe. Before Google, he had been one of the people
+        behind a popular JavaScript toolkit called Dojo, one of the many libraries developers used
+        to paper over what browsers could not do on their own. He knew exactly how much effort
+        went into building those workarounds, and how much of it was wasted.
+      </p>
+
+      <p>
+        His argument was simple. Developers kept building the same kinds of widgets over and
+        over: date pickers, tabs, menus, sliders, comment boxes. Each one was put together from
+        plain HTML, a heap of styling, and a pile of script, and each one was fragile. Change one
+        rule somewhere else on the page and the date picker might fall apart.
+      </p>
+
+      <p>
+        Suppose, he said, the browser let you invent your own HTML tags. Not just use the ones the
+        standards body had given you, but define new ones with their own look and their own
+        behavior, sealed off from the rest of the page. That idea, and the set of browser features
+        that grew from it, came to be called web components. But the idea underneath it is much
+        bigger than any one technology, and it is the subject of this chapter: building an
+        interface from pieces.
+      </p>
+
+      <h2>Pieces Inside Pieces</h2>
+
+      <p>
+        The everyday picture is Lego. A Lego set comes with bricks rather than a castle: a 2×4
+        brick, a 1×2 brick, a window, a door, a little flag. Each piece is simple, has a standard
+        way of connecting to the others, and works the same whichever model you put it in.
+      </p>
+
+      <p>
+        Modern interfaces are built the same way. Engineers call the pieces components. A button
+        is a component. A search box is a component made partly of a button. A header is a
+        component that holds a logo, a search box, and a menu. A product card is a component with
+        a picture, a name, a price, and an add-to-basket button.
+      </p>
+
+      <p>
+        A page of search results is a component made of a header and a list of product cards. It
+        is pieces inside pieces all the way down. The page you see is the top of a tree of
+        components, each made of smaller ones.
+      </p>
+
+      <p>
+        Each component has the same basic shape. It takes some inputs, it produces a piece of the
+        screen, and it hides its inner workings from everyone else. The product card, for
+        instance, might take three inputs: a picture, a name, and a price. Hand it a photo of a
+        teapot, the word "Teapot," and the number 24, and it produces a neat little card for a
+        $24 teapot. Hand it a different picture, name, and price, and you get a different card in
+        exactly the same style.
+      </p>
+
+      <h2>Why Duplication Compounds</h2>
+
+      <p>
+        Here is why this matters so much in practice, and let us put numbers on it. Say a shop has
+        product cards on six different pages: the homepage, the search results, the category
+        pages, the wish list, the recently viewed list, and the basket. Across those pages, in
+        different templates written by different people over several years, the card's markup has
+        been copied 40 times.
+      </p>
+
+      <p>
+        Now the business decides to show prices with a small badge when an item is on sale.
+        Without components, someone has to find all 40 copies and change each one. Even a careful
+        engineer slips occasionally. Say each edit has a 2% chance of a small mistake—a missing
+        badge here, a misaligned price there.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">0.98<sup>40</sup> ≈ 45%</span>
+        <p>
+          With a 2% chance of error per edit across 40 copied templates, it is more likely than
+          not (about 55%) that at least one card ends up wrong—and nobody probably notices until a
+          customer does.
+        </p>
+      </blockquote>
+
+      <p>
+        The chance that one edit goes perfectly is 98%. The chance that all 40 go perfectly is
+        98% multiplied by itself 40 times, which comes out at about 45%. So it is more likely than
+        not, about 55%, that at least one of the 40 cards ends up wrong, and somebody probably
+        will not notice until a customer does. With a component, there is one product card. You
+        change it once, and all 40 places update together because all along they were 40 uses of
+        one thing.
+      </p>
+
+      <h3>Three Gifts of Components</h3>
+
+      <p>
+        That is the first gift of components: consistency, almost for free. The second gift is
+        that each piece can be understood on its own. A new engineer does not have to understand
+        the whole site to fix the product card. They open the product card, see its inputs and its
+        output, and work there. It is like replacing a single brick in a model rather than
+        rebuilding the whole castle.
+      </p>
+
+      <p>
+        The third gift is the one Russell cared most about: isolation. In a large web page, all
+        the styling normally lives in one shared space. If someone writes a rule that says every
+        button should be red, it applies to every button on the page—including the ones deep
+        inside a date picker that someone else wrote three years ago and nobody remembers. That
+        shared space is convenient, and it is also a constant source of accidents.
+      </p>
+
+      <h2>The Shadow DOM and Web Components</h2>
+
+      <p>
+        Web components address that with a feature called the Shadow DOM. The DOM is the browser's
+        tree of everything on the page. A component can attach a small private tree of its own, a
+        shadow tree tucked behind it. Styles written inside it stay inside it, and styles from
+        outside by default do not reach in. So the page can say, "make every button red," and the
+        button inside the date picker stays exactly the color its author chose.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch05-shadow-dom"></figure>
+
+      <p>
+        There is a neat detail here. Browsers had been using this trick on themselves for years.
+        When you put a media player on a page, you get a play button, a progress bar, and a
+        volume slider without writing any of them. In WebKit, the engine behind Safari, those
+        controls were built from ordinary elements hidden away in just this kind of private tree.
+        Russell's proposal, in a sense, was to hand that same power to everyone else.
+      </p>
+
+      <p>
+        Alongside the Shadow DOM came custom elements: the ability to define a new tag and teach
+        the browser what it means. A developer could create a tag called, say,
+        <code>&lt;star-rating&gt;</code>, and from then on write it into any page as easily as a
+        paragraph or an image. And there were templates: inert snippets of HTML that sit idle on
+        the page, waiting to be stamped out as many times as needed, like a rubber stamp waiting
+        on a desk.
+      </p>
+
+      <p>
+        These pieces took years to settle. Early versions were rewritten, and browsers argued
+        about details. Firefox switched on custom elements and the Shadow DOM for everyone in
+        October 2018. And with Microsoft's Edge rebuilding itself on Chrome's engine around the
+        start of 2020, every major browser finally supported them.
+      </p>
+
+      <h2>Two Families, One Way of Seeing</h2>
+
+      <p>
+        In the meantime, the industry had already fallen in love with components through another
+        route. React, the library from Facebook, made components the everyday way to build
+        interfaces, along with others like Vue and Angular. Those frameworks build their components
+        in JavaScript with their own rules rather than through the browser's built-in features.
+      </p>
+
+      <p>
+        So today there are roughly two families. Components built with a framework are powerful
+        but belong to that framework, whereas web components built into the browser itself are a
+        little more basic but work on any page with any framework—or none. Many large companies
+        use web components for their most widely shared pieces, like buttons and form fields,
+        precisely because they will work everywhere.
+      </p>
+
+      <p>
+        But the deeper lesson has less to do with which technology wins than with a way of
+        seeing. Once you start thinking in components, you look at a screen differently. A
+        designer hands you a drawing of a page, and instead of seeing one big picture, you see
+        the pieces. There is a card used six times, a button in two sizes, and a list where each
+        row is the same small component with different words in it. It is a bit like the way a
+        builder looks at a house and sees standard doors, standard windows, and standard bricks
+        rather than one enormous sculpture.
+      </p>
+
+      <p>
+        Good components also share a few habits. They are small enough to understand at a
+        glance. They take clear inputs, and they do not secretly reach out and change things
+        elsewhere on the page. And they can be put together freely, so a card can hold a button, a
+        list can hold cards, and a page can hold lists in any combination the product needs.
+      </p>
+
+      <h2>The Question That Flows Downhill</h2>
+
+      <p>
+        There is one more subtle idea, and it is the key to what comes next. A component's inputs
+        come from outside, from its parent. The product card does not decide its own price;
+        something above it hands the price down. Information flows from the top of the tree toward
+        the bottom, like water running downhill through a set of pipes.
+      </p>
+
+      <p>
+        That is tidy, and it makes each piece easy to reason about, but it raises an awkward
+        question. Say the basket icon in the header shows the number of items you have chosen—3—and
+        somewhere far below, in a product card at the bottom of the page, you press "Add to
+        basket." The card is deep in one branch of the tree, while the basket icon is high up in a
+        completely different branch. They are not parent and child; they barely know each other
+        exists.
+      </p>
+
+      <p>
+        Yet the moment you press that button, the number in the header must change from 3 to 4.
+        And if a third part of the page—say a little summary in the sidebar—also shows the total,
+        it has to change too, at exactly the same moment, to exactly the same number. So where, in
+        all these neatly sealed pieces, does the true number of items in your basket actually
+        live?
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="04-two-dimensional-grids.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">The Grid Returns</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="06-where-does-the-truth-live.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Where Does the Truth Live?</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

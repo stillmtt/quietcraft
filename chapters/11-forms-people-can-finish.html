@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 11: Forms People Can Finish — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Crafting calm, accessible input flows with explicit labels, polite on-blur validation timing, and clear recovery paths for human error."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="11-forms-people-can-finish">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 11 · Forms People Can Finish</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 11</p>
+        <h1 class="chapter-title">Forms People Can Finish</h1>
+        <p class="chapter-dek">
+          Crafting calm, accessible input flows with explicit labels, polite on-blur validation timing, and clear recovery paths for human error.
+        </p>
+      </header>
+
+      <p>
+        In January 2009, a usability consultant named Jared Spool published a short article with an irresistible title: "The $300 Million Button." As Spool told the story, it concerned a large online shop, which he didn't name. When shoppers had filled their baskets and pressed the button to pay, they were shown a simple form: two boxes (email address and password), two buttons (Login and Register), and a small link for anyone who'd forgotten their password.
+      </p>
+
+      <p>
+        The designers thought it was helpful. Returning customers could log in and have their details filled in. New customers could register, and buying would be quicker next time. Then the team watched real people use it. First-time shoppers balked at registering—they'd come to buy something, not to join anything. Returning shoppers often couldn't remember which email address or password they'd used.
+      </p>
+
+      <p>
+        According to Spool, the shop's records showed that 45% of customers had registered more than once—some as many as 10 times—and around 160,000 people a day were asking for a password reset, most of whom never finished their purchase. The fix was almost comically small: the Register button was replaced with one that said Continue, along with a short note saying you didn't need an account to buy and could create one later if you liked.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">+45%</span>
+        <p>
+          Replacing a single "Register" button with "Continue" reportedly raised purchases by 45%—an extra $15 million in the first month and $300 million in the first year.
+        </p>
+      </blockquote>
+
+      <p>
+        You can take the exact figures with whatever pinch of salt you like—the retailer was never named, and the numbers come from one consultant's telling—but the story spread because every front-end engineer recognized the truth inside it. Forms are where people actually get things done: buying, booking, applying, signing up. And a form that's even a little bit confusing quietly turns people away by the thousand.
+      </p>
+
+      <h2>Asking for Less and Labeling Clearly</h2>
+
+      <p>
+        So let's look at the craft of building forms people can finish. The first thing a good form does is ask for less. Every box is a small tax on the person filling it in. If you don't truly need someone's phone number to post them a book, don't ask for it. Spool's button was a dramatic case of removing a question: the question of whether you wanted an account at the moment it mattered least.
+      </p>
+
+      <p>
+        Next, a good form labels everything clearly and keeps the labels visible. For a while, it was fashionable to put the label inside the box as pale gray text that vanished the moment you started typing. It looks tidy, but halfway through typing a long reference number, you can no longer see what the box was asking for. A real label sitting just above the box never disappears.
+      </p>
+
+      <p>
+        Then comes choosing the right kind of box. Modern browsers know about different kinds of input. If a box is marked as an email address, a phone shows a keyboard with the <code>@</code> sign and the dot close at hand. If it's marked as a phone number, the phone shows a big numeric keypad. If it's a date, the browser can offer a calendar. That one small label—the input type—saves thousands of thumbtaps across a day.
+      </p>
+
+      <p>
+        And then there's autofill. Your browser and your phone quietly remember your name, address, email, and, if you allow it, your card details. When a form politely announces what each box is for—this is the given name, this is the postcode, this is the card number—the browser can fill the whole thing in with one tap. Some phones can even read a one-time code from a text message and drop it into the right box. A form that labels its boxes properly for autofill can turn two minutes of fiddly typing into two seconds. A form that doesn't, or that uses strange made-up names for its boxes, forces you to type everything by hand on a tiny keyboard.
+      </p>
+
+      <h2>When to Tell People They Made a Mistake</h2>
+
+      <p>
+        Now we come to the subtle part. Mistakes—people make them, and a form has to tell them. The question is when and how.
+      </p>
+
+      <p>
+        In 2009, a designer named Luke Wroblewski, who had spent years studying how people fill in forms, wrote up an experiment on exactly that question. A London usability firm called Etre had tested six versions of a registration form with 22 people. One version checked nothing until you pressed the submit button at the end. The others checked each answer inline, right next to the box, but at different moments: some checked as you typed, keystroke by keystroke; one checked only after you'd finished a box and moved on to the next; another checked both before and while you typed.
+      </p>
+
+      <p>
+        The best inline version beat the check-at-the-end version handsomely: 22% more people finished successfully, they made 22% fewer errors, they finished 42% faster, and they were 31% more satisfied.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">42% faster</span>
+        <p>
+          In the 2009 Etre study reported by Luke Wroblewski, well-timed inline validation delivered 22% higher completion, 22% fewer errors, 42% faster finishes, and 31% higher satisfaction.
+        </p>
+      </blockquote>
+
+      <h3>The 17-Keystroke Scolding</h3>
+
+      <p>
+        But the timing mattered a great deal, and here's where it gets interesting. Let's see why checking on every keystroke can backfire, using an email address. Say your address is <code>maria.lopez@mail.com</code>. Counting every letter, both dots, and the <code>@</code> sign, that's 20 characters.
+      </p>
+
+      <p>
+        A form that checks on every keystroke is looking for something shaped like an email address: some characters, then an <code>@</code> sign, then a name, a dot, and an ending. You type the <code>m</code>. Not a valid email. Red message. You type the <code>a</code>. Still not valid. Still red. On you go—through <code>maria</code>, through the dot, through <code>lopez</code>, through the <code>@</code> sign, through <code>mail</code>, and the next dot. Only when you type the <code>c</code> of <code>.com</code>—the 18th character—does the address finally look valid.
+      </p>
+
+      <p>
+        So for 17 keystrokes in a row, the form has been telling you that you're wrong while you were simply still typing. It's like a teacher who marks your essay one word at a time and writes "incomplete" in red after every single word. In the study, people in this situation tended to type a little, stop, check the message, type a little more, and check again. It slowed them down. And the version that complained before people had even started typing did worst of all, with the longest times, the most errors, and the lowest satisfaction.
+      </p>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch11-form-validation"
+        aria-label="Interactive form validation timing demonstration"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">Validation Timing Comparison</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Type <code>maria.lopez@mail.com</code> to compare noisy keystroke-by-keystroke errors against calm, on-blur validation with instant recovery once corrected.
+        </figcaption>
+      </figure>
+
+      <p>
+        The approach that worked best for most boxes was gentler: wait until the person finishes a box and moves to the next one. Then, if something's wrong, say so right beside the box. And once they go back to fix it, check again as they type so the error disappears the moment it's corrected.
+      </p>
+
+      <p>
+        There were exceptions for a password with rules or a username that might already be taken. People want help sooner, because those are the boxes they can't easily get right on their own. The study found inline checking helped most on exactly those difficult boxes, and that putting reassuring green ticks next to simple ones like a first name mostly just confused people.
+      </p>
+
+      <h2>Kind Error Messages and Patient Forms</h2>
+
+      <p>
+        Then there's the wording of the message itself. A bad error message says what went wrong in the computer's language: "Invalid input." "Error code 400." "Field required." A good one says what to do in plain words: "Please include the @ sign in your email address." "Your password needs at least one number." "We deliver to UK postcodes only, so this one doesn't seem quite right."
+      </p>
+
+      <p>
+        Careful forms also never punish a mistake by throwing away what you typed. Few things are more demoralizing than pressing Submit on a long application, seeing a single error at the top, and finding every box emptied. A careful front-end engineer keeps every answer in place, moves your attention to the first problem, and makes sure a screen reader announces the error aloud for anyone who can't see the red text.
+      </p>
+
+      <p>
+        Long forms need one more kindness, which is patience. People get interrupted: a child calls, a train goes into a tunnel, a phone battery dies. A thoughtful form saves each answer on the device as it's typed so that if the page is closed and opened again, everything is still there. Losing 20 minutes of a visa application to a dropped connection is the kind of moment people remember for years.
+      </p>
+
+      <p>
+        The longest forms are often split into short steps—a few questions at a time, with a clear sense of how many steps remain. A page that asks for one thing feels easy to finish. A single page with 50 boxes looks like a mountain, even if it holds exactly the same questions. Small shortcuts help as well: type a postcode, and many forms offer the matching street addresses to pick from, saving you a line of typing and the shop a misdelivered parcel.
+      </p>
+
+      <h3>Double Presses and Real Security</h3>
+
+      <p>
+        And remember the impatient double press from Chapter 7 ("Machines with Moods"). Once you've pressed Pay, the button should change to say something like "Paying…" and refuse a second press until the first one has an answer.
+      </p>
+
+      <p>
+        Finally, whatever the browser checks, the server checks again. The checks in the page are there for kindness, to help you fix mistakes quickly. They aren't a lock on the door, because anyone determined enough can send a server anything they like. Real protection always lives on the server side.
+      </p>
+
+      <p>
+        That's a lot of care for a few boxes and a button. But forms are where interfaces earn their keep. Each small improvement—a label that stays put, a keypad that appears at the right moment, a message that arrives at the right time—means a few more people finish what they came to do.
+      </p>
+
+      <p>
+        Now imagine that same form translated not just into French or German, but into Arabic, where the text runs from right to left, or Polish, where the word for "files" changes shape depending on whether you have two of them or five. Suddenly a form that felt finished is full of new surprises.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="10-pictures-that-load-fast.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Pictures That Load Fast</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="12-every-language-every-direction.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Every Language, Every Direction</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+
+  <!-- Phase 3: include the chapter's lab script when implemented
+  <script src="../scripts/labs/ch11-form-validation.js" defer></script>
+  -->
+</body>
+</html>
