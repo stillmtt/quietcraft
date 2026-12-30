@@ -95,7 +95,7 @@
       <h3>Packing, Minification, and Translation</h3>
 
       <p>
-        Then the bundler packs. It joins the files together in an order that makes sense so that each piece arrives after the pieces it depends on. It squeezes the result, too. Programmers write code for humans to read, with long descriptive names, spaces, and comments. The browser does not need any of that, so a step called minification strips the spaces, drops the comments, and renames long variable names to single letters—the same program, in a much smaller file.
+        Then the bundler packs. It joins the files together in an order that makes sense so that each piece arrives after the pieces it depends on. It squeezes the result, too. Programmers write code for humans to read, with long descriptive names, spaces, and inline notes. The browser does not need any of that, so a step called minification strips the spaces, drops the notes, and renames long variable names to single letters—the same program, in a much smaller file.
       </p>
 
       <p>
@@ -156,7 +156,11 @@
         So next week, when the shop fixes a bug in the checkout, only the checkout chunk gets a new name. A returning visitor's browser already has the core, the homepage, and everything else. It downloads just the new 200 kilobytes of checkout—a tenth of the old 2-megabyte bundle. It is like a hotel that keeps your toiletries in the room between visits: when you come back, you only bring what is new.
       </p>
 
-      <figure class="lab-slot" data-lab="ch13-bundle-splitter"></figure>
+      <figure
+        class="lab-slot"
+        data-lab="ch13-bundle-splitter"
+        aria-label="Interactive bundle tree-shaking and route code-splitting waterfall"
+      ></figure>
 
       <h2>From Webpack to Vite and esbuild</h2>
 
@@ -202,7 +206,7 @@
             rel="prev"
           >
             <span class="chapter-nav-label">Previous</span>
-            <span class="chapter-nav-title">Every Language, Every Direction</span>
+            <span class="chapter-nav-title">Chapter 12: Every Language, Every Direction</span>
           </a>
 
           <a
@@ -212,7 +216,7 @@
             rel="next"
           >
             <span class="chapter-nav-label">Next</span>
-            <span class="chapter-nav-title">Proving It Works</span>
+            <span class="chapter-nav-title">Chapter 14: Proving It Works</span>
           </a>
         </nav>
       </footer>
@@ -222,5 +226,7 @@
   <footer class="site-footer">
     <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
   </footer>
+
+  <script src="../scripts/labs/ch13-bundle-splitter.js" defer></script>
 </body>
 </html>

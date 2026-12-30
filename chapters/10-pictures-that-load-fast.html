@@ -71,10 +71,10 @@
       </p>
 
       <p>
-        Earlier that year, Google had bought a company called On2 Technologies, which made video compression, and with it came a video format called VP8. A video is really a long sequence of still pictures. Most frames are stored as small differences from the frame before, but every so often a video needs a complete picture, compressed entirely on its own so that you can jump into the middle of a film and start watching. The techniques for squeezing those standalone frames are, in effect, techniques for squeezing photographs.
+        Earlier that year, Google had bought a company called On2 Technologies, which made motion-picture compression, and with it came a streaming codec called VP8. A film stream is really a long sequence of still pictures. Most frames are stored as small differences from the frame before, but every so often the stream needs a complete picture, compressed entirely on its own so that you can jump into the middle of a film and start watching. The techniques for squeezing those standalone frames are, in effect, techniques for squeezing photographs.
       </p>
 
-      <h2>From Video Frames to WebP and AVIF</h2>
+      <h2>From Keyframes to WebP and AVIF</h2>
 
       <p>
         So the WebP team took the part of VP8 that compresses a single frame, wrapped it in a small file format, and called the result an image. To test it, they re-encoded about a million images gathered from across the web, mostly JPEG photos. On average, they reported, the WebP versions were about 39% smaller without a visible loss in quality. Thirty-nine percent might not sound dramatic, but images are often the heaviest thing on a page, and that saving would apply to billions of pictures downloaded billions of times a day.
@@ -88,11 +88,11 @@
       </blockquote>
 
       <p>
-        The format the web had been relying on was JPEG, named after the Joint Photographic Experts Group, the committee that created it in the early 1990s. JPEG is a marvel of its own, working by throwing away detail the eye won't miss. But compression research hadn't stood still for two decades, and video engineers in particular had learned many new tricks. Adoption was slow. A new image format is only useful when browsers can show it, and for years only some of them could. It was roughly 10 years before WebP worked in every major browser.
+        The format the web had been relying on was JPEG, named after the Joint Photographic Experts Group, the committee that created it in the early 1990s. JPEG is a marvel of its own, working by throwing away detail the eye won't miss. But compression research hadn't stood still for two decades, and codec engineers in particular had learned many new tricks. Adoption was slow. A new image format is only useful when browsers can show it, and for years only some of them could. It was roughly 10 years before WebP worked in every major browser.
       </p>
 
       <p>
-        Then the trick was repeated. A group of companies including Google, Mozilla, Netflix, Amazon, and Microsoft had formed an alliance to build a royalty-free video format called AV1. Its standalone frame compression was even stronger. In February 2019, version one of a new image format built from it was published: it was called AVIF. Netflix, which had shared some of the first sample images, later tested it against JPEG and found it could often reach similar quality in a much smaller file. Chrome added support in August 2020, Firefox in October 2021, and Safari in 2022.
+        Then the trick was repeated. A group of companies including Google, Mozilla, Netflix, Amazon, and Microsoft had formed an alliance to build a royalty-free media codec called AV1. Its standalone frame compression was even stronger. In February 2019, version one of a new image format built from it was published: it was called AVIF. Netflix, which had shared some of the first sample images, later tested it against JPEG and found it could often reach similar quality in a much smaller file. Chrome added support in August 2020, Firefox in October 2021, and Safari in 2022.
       </p>
 
       <h2>Sending a Picture at the Right Size</h2>
@@ -227,7 +227,7 @@
             rel="prev"
           >
             <span class="chapter-nav-label">Previous</span>
-            <span class="chapter-nav-title">Letters on Screen</span>
+            <span class="chapter-nav-title">Chapter 9: Letters on Screen</span>
           </a>
 
           <a
@@ -237,7 +237,7 @@
             rel="next"
           >
             <span class="chapter-nav-label">Next</span>
-            <span class="chapter-nav-title">Forms People Can Finish</span>
+            <span class="chapter-nav-title">Chapter 11: Forms People Can Finish</span>
           </a>
         </nav>
       </footer>
@@ -248,8 +248,6 @@
     <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
   </footer>
 
-  <!-- Phase 3: include the chapter's lab script when implemented
   <script src="../scripts/labs/ch10-image-funnel.js" defer></script>
-  -->
 </body>
 </html>

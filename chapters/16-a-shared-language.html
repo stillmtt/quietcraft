@@ -119,7 +119,11 @@
         Tokens can also be layered, and that is where they become truly powerful. At the bottom are plain facts—primitives—like this particular blue. Above them are meanings—semantic tokens—like primary action color or warning background. Components only ever use the meanings. Now dark mode, which once meant redesigning every screen, becomes a matter of swapping values. Say a product has 12 color meanings: in the light theme, each points to one set of plain colors; in the dark theme, each points to another. Twelve meanings, two themes, 24 values to choose carefully—and every button, card, and menu in the product follows along without a single component being touched. The idea spread well beyond Salesforce. In 2019, a community group was formed at the W3C, the web standards body, to agree on a common format for design tokens so that tools from different companies could share them.
       </p>
 
-      <figure class="lab-slot" data-lab="ch16-design-tokens"></figure>
+      <figure
+        class="lab-slot"
+        data-lab="ch16-design-tokens"
+        aria-label="Interactive primitive and semantic design token layering studio"
+      ></figure>
 
       <h2>Quieter Gifts and Living Systems</h2>
 
@@ -181,7 +185,7 @@
             rel="prev"
           >
             <span class="chapter-nav-label">Previous</span>
-            <span class="chapter-nav-title">Looking Inside</span>
+            <span class="chapter-nav-title">Chapter 15: Looking Inside</span>
           </a>
         </nav>
       </footer>
@@ -191,5 +195,7 @@
   <footer class="site-footer">
     <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
   </footer>
+
+  <script src="../scripts/labs/ch16-design-tokens.js" defer></script>
 </body>
 </html>

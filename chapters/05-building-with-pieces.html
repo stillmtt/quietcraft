@@ -79,7 +79,7 @@
 
       <p>
         His argument was simple. Developers kept building the same kinds of widgets over and
-        over: date pickers, tabs, menus, sliders, comment boxes. Each one was put together from
+        over: date pickers, tabs, menus, sliders, reply boxes. Each one was put together from
         plain HTML, a heap of styling, and a pile of script, and each one was fragile. Change one
         rule somewhere else on the page and the date picker might fall apart.
       </p>
@@ -186,7 +186,11 @@
         button inside the date picker stays exactly the color its author chose.
       </p>
 
-      <figure class="lab-slot" data-lab="ch05-shadow-dom"></figure>
+      <figure
+        class="lab-slot"
+        data-lab="ch05-shadow-dom"
+        aria-label="Interactive component tree, Shadow DOM isolation, and duplication risk visualizer"
+      ></figure>
 
       <p>
         There is a neat detail here. Browsers had been using this trick on themselves for years.
@@ -296,7 +300,7 @@
             rel="prev"
           >
             <span class="chapter-nav-label">Previous</span>
-            <span class="chapter-nav-title">The Grid Returns</span>
+            <span class="chapter-nav-title">Chapter 4: Two-Dimensional Grids</span>
           </a>
 
           <a
@@ -306,7 +310,7 @@
             rel="next"
           >
             <span class="chapter-nav-label">Next</span>
-            <span class="chapter-nav-title">Where Does the Truth Live?</span>
+            <span class="chapter-nav-title">Chapter 6: Where Does the Truth Live?</span>
           </a>
         </nav>
       </footer>
@@ -316,5 +320,7 @@
   <footer class="site-footer">
     <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
   </footer>
+
+  <script src="../scripts/labs/ch05-shadow-dom.js" defer></script>
 </body>
 </html>

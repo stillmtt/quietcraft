@@ -123,7 +123,11 @@
         The waterfall makes the problem obvious at a glance. The font could not start until the stylesheet was read. Nothing was wrong with the font or the stylesheet; the trouble was the order of discovery. So the engineer adds a small hint to the very top of the HTML telling the browser, "You will need this font. Start fetching it now." Engineers call that a preload. Now, as soon as the HTML arrives at 300, the browser starts on both the stylesheet and the font at once. The stylesheet finishes at 500, and the font finishes at 550. The text is ready at 550 milliseconds instead of 750—200 milliseconds saved, more than a quarter of the wait, from a one-line hint found by looking at a picture.
       </p>
 
-      <figure class="lab-slot" data-lab="ch15-network-waterfall"></figure>
+      <figure
+        class="lab-slot"
+        data-lab="ch15-network-waterfall"
+        aria-label="Interactive network waterfall preload comparison and main-thread flame chart"
+      ></figure>
 
       <h2>Flame Charts and Memory Snapshots</h2>
 
@@ -180,7 +184,7 @@
             rel="prev"
           >
             <span class="chapter-nav-label">Previous</span>
-            <span class="chapter-nav-title">Proving It Works</span>
+            <span class="chapter-nav-title">Chapter 14: Proving It Works</span>
           </a>
 
           <a
@@ -190,7 +194,7 @@
             rel="next"
           >
             <span class="chapter-nav-label">Next</span>
-            <span class="chapter-nav-title">A Shared Language</span>
+            <span class="chapter-nav-title">Chapter 16: A Shared Language</span>
           </a>
         </nav>
       </footer>
@@ -200,5 +204,7 @@
   <footer class="site-footer">
     <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
   </footer>
+
+  <script src="../scripts/labs/ch15-network-waterfall.js" defer></script>
 </body>
 </html>
