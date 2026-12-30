@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introduction — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="An invitation to frontend engineering as a quiet, deliberate craft shaped by browser constraints, visual precision, and human-centered design."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="00-introduction">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Introduction</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Introduction</p>
+        <h1 class="chapter-title">Introduction</h1>
+        <p class="chapter-dek">
+          An invitation to frontend engineering as a quiet, deliberate craft shaped by browser constraints, visual precision, and human-centered design.
+        </p>
+      </header>
+
+      <p>
+        Welcome to this exploration of front-end engineering, designed for learning at your own pace. You probably tapped a few dozen buttons today—a search box, a checkout page, a little heart under a friend's photo. Each one answered you within a blink, and somewhere, someone made sure it would.
+      </p>
+
+      <h2>The Invisible Discipline</h2>
+
+      <p>
+        But what does it actually take to make an interface feel effortless? How do you build a page that bends to fit any screen, speaks any language, loads on a weak signal, and never loses track of what you typed?
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">Invisible</span>
+        <p>
+          The best front-end work is invisible. You only notice it on the day it's missing.
+        </p>
+      </blockquote>
+
+      <p>
+        The answer is more surprising than you might expect. Ahead, we will discover the quiet craft behind every screen you touch.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="01-craft-behind-the-glass.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Chapter 1: The Craft Behind the Glass</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

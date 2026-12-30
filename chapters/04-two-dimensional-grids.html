@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 04: Two-Dimensional Grids — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Translating Swiss typographic grids into CSS Grid with explicit tracks, gutters, and responsive layout reflow powered by grid-template-areas."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="04-two-dimensional-grids">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 04 · Two-Dimensional Grids</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 04</p>
+        <h1 class="chapter-title">Two-Dimensional Grids</h1>
+        <p class="chapter-dek">
+          Translating Swiss typographic grids into CSS Grid with explicit tracks, gutters, and responsive layout reflow powered by grid-template-areas.
+        </p>
+      </header>
+
+      <p>
+        If you'd walked through Zurich in the 1950s, you might have passed a concert poster on a wall and not given it a second thought: clean type, bold shapes, plenty of empty space, everything sitting just where it seemed it ought to sit. Many of those posters came from a Swiss designer named Josef Müller-Brockmann.
+      </p>
+
+      <p>
+        He was one of the leading figures of a movement often called the Swiss Style, and he had a near-religious belief in one particular tool: the grid. Not a grid you could see, but an invisible one. Before he placed a single word on a page, he divided the page into columns and rows with fixed gaps between them. Every headline, every photograph, every block of text then snapped to those lines. In 1981, he gathered his method into a book called <em>Grid Systems in Graphic Design</em>, and generations of designers have learned from it since.
+      </p>
+
+      <p>
+        The idea is much older than him, of course. Open any newspaper and you'll see it. The front page is divided into columns. A big story might stretch across four of them. A small one fills just one, and a photograph spans two columns and sinks halfway down the page. Nothing is placed at random. The columns are the scaffolding, and the stories hang from it. Magazines do the same, and so do well-made books. The grid is why a page feels calm even when it's crowded.
+      </p>
+
+      <h2>The Road to CSS Grid</h2>
+
+      <p>
+        For the first two decades of the web, front-end engineers had to fake that scaffolding. They used tables. They floated boxes side by side. They used ready-made frameworks that worked out column widths with long lists of percentages. And in the last chapter, we saw how Flexbox, for all its gifts, thinks along only one line at a time. What was missing was a real grid—a way to say, “This page has 12 columns and four rows, and this box sits in columns 3 to 8, and that one spans the whole width at the bottom.”
+      </p>
+
+      <p>
+        The first full proposal came from an unexpected direction. In 2011, three engineers at Microsoft—Phil Cupp, Markus Mielke, and Alex Mogilevsky—wrote a draft for a grid layout system, and it was built into Internet Explorer 10 hidden behind a special prefix that marked it as experimental. Microsoft wanted it partly for its own reasons: it was building apps for Windows 8 with web technology, and those apps needed proper layouts.
+      </p>
+
+      <p>
+        The group that maintains CSS took the idea and reshaped it, with Elika Etemad (fantasai) and Tab Atkins among those refining the syntax. It took years. And then, in March 2017, something unusual happened: within a few weeks of one another, Chrome, Firefox, and Safari all switched Grid on for everyone. Microsoft's own Edge browser caught up with the finished version that autumn. It's rare for browsers to ship a big new feature almost together like that. Part of the reason was that two designers, Rachel Andrew and Jen Simmons, had spent years teaching it, writing about it, and showing what it could do, so that by the time it arrived, developers were waiting for it.
+      </p>
+
+      <h2>The Car Park and the 12-Column Grid</h2>
+
+      <p>
+        So let's build one. The everyday picture is a car park. Before anyone arrives, someone paints the lines on the tarmac: a row of bays, each the same width, with narrow strips between them. A small car fills one bay. A van takes two. A bus might take four, lined up end to end. The painted lines don't move; the vehicles fit themselves to the lines. On a web page, the painted lines are the columns, and the gaps between them—designers call those gaps <em>gutters</em>, after the gap between columns in print.
+      </p>
+
+      <p>
+        Let's use the most popular choice: a 12-column grid. Say the page's main content area is 1,200 pixels wide. We want 12 columns with a gutter of 24 pixels between each pair. First, count the gutters: 12 columns have 11 gaps between them, the same way 12 fence posts have 11 gaps. Eleven gutters of 24 pixels make 264 pixels. Take that away from 1,200, and 936 pixels are left for the columns themselves. Divide by 12, and each column is 78 pixels wide.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">12 &times; 78 + 11 &times; 24 = 1,200 px</span>
+        <p>
+          Inside a 1,200 px container, 11 gutters of 24 px consume 264 px, leaving 936 px divided cleanly into twelve 78 px columns.
+        </p>
+      </blockquote>
+
+      <p>
+        Now we place things. Say the main article spans eight columns. That's eight columns of 78, which is 624 pixels, plus the seven gutters inside the span (168): 624 + 168 is 792 pixels. The sidebar spans the other four columns: four of 78 is 312, plus three inner gutters (72), making 384 pixels. Add them together with the one gutter between article and sidebar: 792 + 24 + 384 = 1,200 exactly.
+      </p>
+
+      <p>
+        Designers favor 12 over 10 because 12 divides so gracefully. You can split it in halves (6 and 6), in thirds (4, 4, and 4), in quarters (3 each), or in sixths (2 each). A row of three product cards, a row of four, a sidebar and a main column—all fit the same scaffold without anyone reaching for a calculator. Three cards at four columns each, for instance, are 384 pixels apiece with two gutters between them: 3 &times; 384 + 48 is again 1,200.
+      </p>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch04-grid-calculator"
+        aria-label="Interactive 12-column CSS Grid calculator and template-areas map"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">12-Column Grid Calculator &amp; Area Map</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Inspect the 1,200 px / 12-column / 24 px gutter arithmetic and toggle between desktop and mobile <code>grid-template-areas</code> layouts.
+        </figcaption>
+      </figure>
+
+      <h2>Fractions and Named Areas</h2>
+
+      <p>
+        Now CSS Grid lets you write all of that very simply—and here's the part that made front-end engineers so happy: you no longer have to do the arithmetic. You describe the grid to the browser, and it does the sums.
+      </p>
+
+      <p>
+        CSS Grid introduced a new unit of measurement called the fraction (<code>fr</code>). You can tell a container: “Make 12 columns, each 1 fraction wide, with a 24-pixel gap.” The browser takes the space, sets aside the gaps, and splits whatever is left into 12 equal fractions. On a wide screen, the columns come out 78 pixels. On a narrower one, they shrink in step; the gutters stay put.
+      </p>
+
+      <p>
+        Then you tell each item where to stand: the article starts at the first line and spans eight columns; the sidebar spans four. The browser handles the rest. Fractions can also be unequal. A layout of <code>1fr</code>, then <code>2fr</code>, then <code>1fr</code> gives you a wide middle column with two narrow ones beside it in a ratio of 1:2:1, however wide the screen happens to be.
+      </p>
+
+      <p>
+        There's an even friendlier way to describe a grid, and it's one of the loveliest ideas in all of CSS. You can name regions of the page and then draw the layout with those names like a small map. Using <code>grid-template-areas</code>, you write three short lines:
+      </p>
+
+      <p>
+        <code>header header header</code><br>
+        <code>sidebar main main</code><br>
+        <code>footer footer footer</code>
+      </p>
+
+      <p>
+        Read that as a picture, and you can see the page. The header runs across the top, the sidebar sits on the left, the main content takes the two columns on the right, and the footer runs along the bottom. Then you simply tell each box which region it belongs to: “This is the header. This is the sidebar.” And now the magic of a responsive page becomes almost easy: on a phone, you redraw the little map as a single column—<code>header</code>, <code>main</code>, <code>sidebar</code>, <code>footer</code>, one word per line. The boxes move to their new homes without anyone touching the boxes themselves.
+      </p>
+
+      <h2>Automatic Columns</h2>
+
+      <p>
+        Grid can even decide how many columns to make. You can tell it roughly, “Fit in as many columns as you can, so long as none of them is narrower than 250 pixels, and keep a 20-pixel gap between them.” Let's watch it think.
+      </p>
+
+      <p>
+        On a desktop, the space is 1,100 pixels wide. Four columns would need 1,000 pixels plus three gaps of 20—so 1,060. That fits. Five would need 1,250 before any gaps, which doesn't. So the browser makes four columns and shares out the spare room, and each column comes to 260 pixels.
+      </p>
+
+      <p>
+        On a small tablet 700 pixels wide, the same sum gives two columns of 340 pixels (with a 20-pixel gap between them). On a phone of 360 pixels, just one column fills the screen. One sentence, and a gallery of cards rearranges itself for every screen with no special rules for phones or tablets at all.
+      </p>
+
+      <h2>A Shelf of Books and a Car Park</h2>
+
+      <p>
+        The difference between Grid and Flexbox is easiest to hear as two questions. Flexbox asks: “Here are some items. How should they share this line?” It works from the content outward. Grid asks: “Here is the structure of the page. Where should each item go?” It works from the layout inward. A shelf of books, and a car park.
+      </p>
+
+      <p>
+        Most real pages use both: Grid for the big structure of the page, its regions and columns; Flexbox inside each region, for the row of buttons in the header or the label and price on a product card. Grid also solved the problem we left at the end of the last chapter. Because the columns and rows are shared by every item in the grid, things line up in both directions. The third card in the top row and the third card in the bottom row sit in the same column because they both hang from the same painted lines.
+      </p>
+
+      <p>
+        There's a quiet lesson here about how the web grows. Grid was hardly new. It was one of the oldest ideas in design, carried over from the columns of newspapers and the pages of Müller-Brockmann's book. The web had spent 20 years without a native way to say it. When it finally arrived, it didn't so much invent something as let the web catch up with print.
+      </p>
+
+      <p>
+        With Grid and Flexbox together, front-end engineers could finally lay out almost anything a designer could draw. But a real product runs to hundreds of screens built by dozens of people, all needing the same buttons, the same cards, the same menus. Writing each of those afresh on every screen would be like building every house in a town from raw clay, one brick at a time. The industry needed a way to make a piece once and use it everywhere.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="03-flexible-boxes.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Chapter 3: Flexible Boxes</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="05-components-and-encapsulation.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Chapter 5: Components and Encapsulation</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

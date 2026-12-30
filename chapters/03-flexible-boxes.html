@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 03: Flexible Boxes — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="One-dimensional space distribution with CSS Flexbox: resolving flex-basis, flex-grow, and flex-shrink across wide desktops and narrow viewports."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="03-flexible-boxes">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 03 · Flexible Boxes</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 03</p>
+        <h1 class="chapter-title">Flexible Boxes</h1>
+        <p class="chapter-dek">
+          One-dimensional space distribution with CSS Flexbox: resolving flex-basis, flex-grow, and flex-shrink across wide desktops and narrow viewports.
+        </p>
+      </header>
+
+      <p>
+        Among web developers, there's an old, affectionate joke: ask a room full of them how to center something on a page, and you'll get a dozen different answers—half of them wrong, and at least one person quietly looking it up on their phone. For many years, though, it was less a joke than a daily frustration.
+      </p>
+
+      <p>
+        The web's layout tools were designed for documents. Words flowed from the top left, line after line, and down the page, like text in a book. That worked beautifully for articles. It was much less suited to the things people actually wanted to build: a toolbar of buttons sharing a row, a row of product cards that should all end up the same height, a login box sitting calmly in the exact middle of the screen.
+      </p>
+
+      <p>
+        Horizontal centering had a reasonable answer. Vertical centering—putting something halfway down a space of unknown height—did not. So developers improvised. In the early years, many pages were secretly built from tables, the grid of rows and cells meant for timetables and spreadsheets, because a table cell could center its contents in both directions.
+      </p>
+
+      <p>
+        Later came a whole folklore of tricks: floating boxes to one side and clearing them afterward, pushing a box halfway down then pulling it back up by half its own height. Each trick worked in some browsers and failed in others. And each one broke in some new way when the content changed.
+      </p>
+
+      <h2>Borrowed From the Browser Itself</h2>
+
+      <p>
+        What was missing was a layout tool built for interfaces rather than documents. The odd thing is that one already existed—just not on the web. Firefox, the browser, drew its own menus and toolbars using a language Mozilla had invented called XUL. And XUL had a clever box model of its own, one that let a row of items stretch and share space sensibly. Browser engineers knew it worked because they used it every day to build the browser itself.
+      </p>
+
+      <p>
+        On the 23rd of July, 2009, the group that maintains CSS published the first public draft of a new module. It was called the Flexible Box Layout Module, and its opening lines said plainly that it was based on the box model in XUL. Its editor at the time was L. David Baron of Mozilla.
+      </p>
+
+      <p>
+        The specification would be rewritten more than once over the next few years, and for a while there were three different versions of the syntax floating around, which caused its own confusion. But by the middle of the 2010s, every major browser understood the same Flexbox, and it changed the daily life of front-end engineers more than almost any other single feature.
+      </p>
+
+      <h2>The Bookshelf Model</h2>
+
+      <p>
+        In CSS, the box model defines how every element is a rectangle with padding, a border, and a margin. Flexbox leaves the box itself alone and changes how a group of boxes share a space.
+      </p>
+
+      <p>
+        Here's the everyday version. Say you have a bookshelf. It's a fixed length, and you're arranging books on it. Each book has a natural width—the width of its spine. If the books together are narrower than the shelf, there's a gap left over. If they're wider, something has to give. A flex container is the shelf. The boxes inside it are the books. And Flexbox is a set of rules for deciding what happens to the gap or the squeeze.
+      </p>
+
+      <p>
+        The first rule is direction. A shelf can run left to right, or a stack can run top to bottom. Flexbox calls that the <em>main axis</em>. Everything else is measured along it, and the direction across it is called the <em>cross axis</em>.
+      </p>
+
+      <h2>Distributing Extra Space</h2>
+
+      <p>
+        The second rule is growth. Each box can be given a number called its grow factor (<code>flex-grow</code>), which says how big a share of any leftover space it should take. Let's do this one with real numbers.
+      </p>
+
+      <p>
+        Say the shelf is 900 pixels wide. On it sit three boxes: a short title, a search field, and a button bar. Each one starts with a natural width of 200 pixels. Three boxes of 200 make 600. That leaves 300 pixels of empty shelf.
+      </p>
+
+      <p>
+        Now we give them grow factors: the title gets <code>1</code>, the button bar gets <code>1</code>, and the search field—which we'd like to be roomy—gets <code>2</code>. Add the grow factors together: 1 + 1 + 2 = 4. So the leftover space is cut into four equal shares. 300 divided by 4 is 75 pixels a share.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">275 / 275 / 350 px</span>
+        <p>
+          On a 900 px shelf with 200 px starting widths, grow factors of 1, 1, and 2 divide the 300 px leftover into shares of 75, 75, and 150 px.
+        </p>
+      </blockquote>
+
+      <p>
+        The title takes one share (75 pixels) and becomes 275 wide. The button bar does the same: 275. The search field takes two shares (150 pixels) and grows to 350. Add them up: 275 + 275 + 350 = 900. The shelf is filled exactly, with no gap and no overflow.
+      </p>
+
+      <p>
+        Notice what the grow factors didn't do. They didn't make the search field twice as wide as the others—it's 350 against 275. What doubled was its share of the <em>leftover</em> space. If you want the final widths themselves to land in a 1:1:2 ratio, you tell each box to start from nothing—a natural width (<code>flex-basis</code>) of zero. Then the whole 900 pixels is left over, and it splits into quarters: 225, 225, and 450. That small distinction confuses almost everyone the first time. Once it clicks, Flexbox starts to feel like a set of polite agreements between neighbors.
+      </p>
+
+      <h2>Shrinking on a Smaller Screen</h2>
+
+      <p>
+        Now let's shrink the shelf. The visitor turns their tablet, and the space drops from 900 pixels to 480. Our three boxes still start at 200 each—600 in total. That's 120 pixels too many.
+      </p>
+
+      <p>
+        Flexbox has a third rule for this case: the shrink factor (<code>flex-shrink</code>). By default, every box is willing to shrink, and boxes with equal starting widths give up equal amounts. 120 divided by 3 is 40. Each box gives up 40 pixels and becomes 160 wide.
+      </p>
+
+      <p>
+        You can also tell a box not to shrink at all. The button bar might refuse, because buttons squashed too small are hard to tap. Then the other two absorb the whole squeeze—60 pixels each—and become 140. And if things get too tight even for that, Flexbox can let the books wrap onto a second shelf, starting a new row underneath, like a word that won't fit on the end of a line.
+      </p>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch03-flexbox-shelf"
+        aria-label="Interactive 900px Flexbox shelf simulator"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">Interactive Flexbox Shelf</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Adjust <code>flex-grow</code>, <code>flex-shrink</code>, and container width between 900 px and 480 px to watch the shelf redistribute leftover space or absorb overflow live.
+        </figcaption>
+      </figure>
+
+      <h2>Solving the Old Joke</h2>
+
+      <p>
+        Then there's the space around the boxes—and here, Flexbox finally solved the old joke. Along the main axis, you can tell the shelf what to do with leftover space if nobody grows into it: pack the boxes at the start, pack them at the end, gather them in the middle, or spread them out with equal gaps between them like fence posts.
+      </p>
+
+      <p>
+        Across the other axis, you can line the boxes up along their tops, their bottoms, or their middles. Or you can ask them all to stretch to match the tallest one, which is how a row of product cards finally learns to end at the same height, even when one has a longer description.
+      </p>
+
+      <p>
+        And centering? To place a single box in the exact middle of a space, horizontally and vertically, you make the space a flex container and give it two instructions: center along the main axis, center along the cross axis. That's all. Two settings. The trick that once took a table or a careful tower of negative margins became two plain sentences.
+      </p>
+
+      <h2>Relationships, Not Positions</h2>
+
+      <p>
+        There's a deeper idea underneath all of this, and it's the reason Flexbox mattered so much. Before it, layout was mostly about the author telling each box exactly where to sit and exactly how wide to be: 200 pixels here, 300 there. That works on one screen. On the next screen, it's wrong.
+      </p>
+
+      <p>
+        Flexbox shifted the conversation. Instead of positions, you describe relationships: this box takes twice the spare room of that one; these items share whatever space there is; this one refuses to shrink. The browser then works out the actual numbers for whatever screen it finds itself on, in the blink of an eye, every time the space changes.
+      </p>
+
+      <p>
+        It's the difference between seating a dinner party by assigning every chair to the centimeter and simply saying, “Spread out evenly, and give grandma the end with more leg room.” The second instruction works whatever size the table turns out to be.
+      </p>
+
+      <h2>One Dimension at a Time</h2>
+
+      <p>
+        Front-end engineers started using Flexbox for almost everything: navigation bars, card rows, form fields with a label and an input side by side, the footer that sits at the bottom of the page even when there isn't much content. Each of those had once been its own small puzzle.
+      </p>
+
+      <p>
+        Flexbox even lets you change the order in which boxes appear, so the third box can be shown first on a phone and last on a desktop. Careful engineers use that power sparingly. A screen reader and someone moving through the page with the Tab key still follow the order the boxes were written in. If the picture on the screen and the order underneath drift too far apart, a keyboard user's focus seems to jump about the page at random, like a reader whose book has had its pages shuffled.
+      </p>
+
+      <p>
+        But Flexbox has one built-in limit, and it's in the name of its axis: it thinks in one direction at a time. A shelf of books is a line. When you wrap onto a second shelf, each shelf sorts itself out independently. The third book on the top shelf has no idea where the third book on the bottom shelf ended up. So if you want things to line up in neat columns as well as rows, Flexbox alone can't promise it.
+      </p>
+
+      <p>
+        For that, you need something older than the web, older than computers. You need the kind of grid a newspaper designer would recognize—the invisible scaffold behind every well-made page of print. And that idea, it turned out, was on its way to the browser, too.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="02-types-before-runtime.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Chapter 2: Types Before Runtime</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="04-two-dimensional-grids.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Chapter 4: Two-Dimensional Grids</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 02: Types Before Runtime — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="How static type systems and TypeScript catch silent coercions and mismatched contracts during compilation before code ever reaches a user's browser."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="02-types-before-runtime">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 02 · Types Before Runtime</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 02</p>
+        <h1 class="chapter-title">Types Before Runtime</h1>
+        <p class="chapter-dek">
+          How static type systems and TypeScript catch silent coercions and mismatched contracts during compilation before code ever reaches a user's browser.
+        </p>
+      </header>
+
+      <p>
+        In 1980, a young student at the Technical University of Denmark, just outside Copenhagen, started writing a compiler. His name was Anders Hejlsberg, and the compiler was for a language called Pascal running on a small hobbyist computer called the Nascom.
+      </p>
+
+      <p>
+        That little program had a long life. It was sold under a few different names, and eventually a company called Borland picked it up and sold it as Turbo Pascal beginning in 1983. It was fast, it was cheap, and for a generation of programmers, it was the first tool that made writing real software feel quick and friendly.
+      </p>
+
+      <p>
+        Hejlsberg moved to California to work at Borland and became chief architect of its next big tool, called Delphi. In 1996, he joined Microsoft, and a few years later he became the lead architect of a new language there called C#. So by the time he turned his attention to JavaScript, he had spent three decades on one question: how to help programmers notice their mistakes before those mistakes reached anyone else.
+      </p>
+
+      <h2>The Silent Checkout Bug</h2>
+
+      <p>
+        JavaScript, it turned out, made that unusually difficult. Let's see why with a small example. Say you're building the checkout page of a shop. There's a box where the shopper can see the price of their item and a line for shipping. You write a little function—a named piece of code—that adds the two together and shows the total. In words, the function says: “Take the price, take the shipping, add them, and display the result.” You test it: a $10 book with $5 of shipping. The page says $15. Perfect.
+      </p>
+
+      <p>
+        Months later, someone else changes the page. Now the price comes from a box where the shopper can type in a quantity, and the value from a box on a web page always arrives as text—not the number <code>10</code>, but the written characters <code>"1"</code> and <code>"0"</code>, the same way the word “cat” is a written thing. The function still runs. It takes the text <code>"10"</code>, takes the number <code>5</code>, and tries to add them.
+      </p>
+
+      <p>
+        In many languages, that would stop with an error. JavaScript is more forgiving. When it sees you adding text to a number, it decides you probably meant to join two pieces of text together—the way you join the words “sun” and “flower” into “sunflower.” So it joins them: the text <code>"10"</code> followed by the digit <code>5</code> becomes <code>"105"</code>. The checkout page now says your total is $105.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">"10" + 5 = "105"</span>
+        <p>
+          Nothing crashed. No alarm went off. The program did exactly what the rules of the language said it should.
+        </p>
+      </blockquote>
+
+      <p>
+        And the bug sat quietly in the shop, waiting for a customer to notice—perhaps a confused one who emails support, perhaps one who simply leaves.
+      </p>
+
+      <h2>Adding Labels Before Runtime</h2>
+
+      <p>
+        That's the kind of mistake Hejlsberg wanted to catch. His answer was announced on the 1st of October, 2012, after about two years of quiet work inside Microsoft with his colleague Luke Hoban among the designers. It was called TypeScript.
+      </p>
+
+      <p>
+        TypeScript is JavaScript with labels added—specifically labels that say what kind of value each thing is supposed to hold. In our checkout example, you'd write the function the same way as before, but you'd add a small note to each of its inputs: the price is a number; the shipping is a number.
+      </p>
+
+      <p>
+        Now, when someone later tries to hand that function a piece of text, the mistake is caught at once. It's caught while the programmer is still typing, long before any customer sees a wrong total and before the code has even run. It shows up in their editor with a red wavy line underneath the offending spot and a message that says roughly, “You've given me text, but I expected a number.” The bug is found in seconds by the one person best placed to fix it, at the moment it costs almost nothing.
+      </p>
+
+      <p>
+        There's a general idea here that runs right through engineering: the later you find a mistake, the more it costs. A misprint caught while you're drafting a letter costs you a keystroke. Caught after the letter is printed, it costs a sheet of paper. Caught after a thousand copies have been posted, it costs an apology, a reprint, and a second round of stamps. Software is the same: a mistake caught by the editor costs a few seconds; caught by a colleague reviewing the code, it costs a conversation; caught by a customer, it costs trust.
+      </p>
+
+      <h2>Gradual Typing and Shapes</h2>
+
+      <p>
+        In programming languages, types capture the idea that a language can know whether a value is a number, a word, or a list. What made TypeScript unusual was the way it brought types to a language that had lived without them for 17 years. There was a practical problem: by 2012, there was an immense amount of JavaScript in the world. Whole companies ran on it. Nobody was going to throw all of that away and start again in a new language.
+      </p>
+
+      <p>
+        So TypeScript made a careful promise: every valid JavaScript program is already a valid TypeScript program. You don't have to rewrite anything to begin. You can rename one file, add labels to one function, and leave the rest exactly as it was. This approach has a name: <em>gradual typing</em>.
+      </p>
+
+      <p>
+        The word “gradual” is the heart of it. You add types the way you'd label boxes in a house you've just moved into—not all at once on the first night, which would be exhausting, but a few at a time. The kitchen boxes first, because you need them tomorrow. The attic boxes can wait for a rainy weekend. For any value you haven't labeled yet, TypeScript makes its best guess. And if it can't guess, it lets you use a sort of wildcard label that means roughly “I'm not checking this one yet.” That keeps old code running while the new labels spread outward, file by file.
+      </p>
+
+      <p>
+        There's a second idea that makes TypeScript feel natural for front-end work: it looks at the shape of a value and ignores its name. Say a function expects a customer, and by “customer” it means anything that has a name and an email address. TypeScript cares only whether it has the right shape. Wherever the value came from and whatever it was called, if it has a name and an email, it fits.
+      </p>
+
+      <p>
+        It's like a jigsaw: a piece fits the gap if its edges match, regardless of which box it came out of. That suits the web, where data flows in from forms, from servers, and from other people's code, and often has no formal family tree at all.
+      </p>
+
+      <h2>Pencil Guidelines That Disappear</h2>
+
+      <p>
+        Then there's the part that surprises people the most. When a TypeScript program is finally sent to the browser, all the type labels are stripped out. The browser never sees them. What arrives is ordinary JavaScript. The labels did their entire job earlier, on the programmer's machine, and then they quietly left.
+      </p>
+
+      <p>
+        It's like the pencil guidelines an artist draws before inking a picture. They're essential while the drawing is being made. Then they're rubbed out, and the finished piece doesn't carry them. That design choice mattered: it meant TypeScript added no weight to the page and no slowness for the visitor. Every benefit landed on the people writing the code, and none of the cost landed on the people using it.
+      </p>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch02-type-pipeline"
+        aria-label="Interactive TypeScript compilation pipeline and checkout simulator"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">TypeScript Compile Pipeline &amp; Checkout Simulator</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Inspect how TypeScript strips type annotations into plain JavaScript, compare string concatenation (<code>"10" + 5</code>) against numeric addition (<code>10 + 5</code>), and review the 15% empirical bug-catch rate.
+        </figcaption>
+      </figure>
+
+      <p>
+        And the benefits turned out to be larger than anyone first advertised. Once the editor knows what kind of thing each value is, it can help in other ways. Type a customer's name and a dot, and the editor can show you a little list of everything a customer has. Rename a field in one place, and the editor can find and update every use of it across a project of thousands of files. Programmers came to value that help almost as much as the error checking.
+      </p>
+
+      <h2>Measuring How Many Bugs Types Catch</h2>
+
+      <p>
+        Still, nobody really knew how many bugs types would catch. In 2017, a group of researchers led by Zheng Gao, with Christian Bird and Earl Barr, set out to measure it. They gathered 400 real bugs that had been found and fixed in public JavaScript projects. For each bug, they went back to the code as it was just before the fix and tried adding type labels to see whether a checker would have flagged the problem.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">15%</span>
+        <p>
+          Roughly 60 out of 400 real JavaScript bugs would have been caught by TypeScript before ever reaching a user.
+        </p>
+      </blockquote>
+
+      <p>
+        Out of 400 bugs, about 60 would have been caught by TypeScript. That's 15%. A rival checker from Facebook called Flow caught almost exactly the same number.
+      </p>
+
+      <p>
+        Let's sit with that number for a moment, because it's honest in both directions. Fifteen percent isn't everything. Most bugs are mistakes of logic—like charging tax twice or showing the wrong customer's address—and no type label can catch those. But 15% of bugs caught for the price of a few labels, before any customer ever sees them, is a very good bargain. If a team ships 100 bugs a year, that's around 15 that never escape the programmer's desk.
+      </p>
+
+      <h2>A Thread Across Decades</h2>
+
+      <p>
+        TypeScript reached version 1 in April 2014. Its growth after that was slow, then steady, then sweeping. Large front-end projects adopted it one after another, and by the early 2020s it had become, for many teams, the default way to write JavaScript.
+      </p>
+
+      <p>
+        Hejlsberg kept working on it decades after he first wrote that Pascal compiler in Denmark. It's a nice thread to notice: the same instinct that made Turbo Pascal so friendly—the wish for the computer to tell you about your mistakes quickly and kindly—ran through his whole career.
+      </p>
+
+      <p>
+        The checkout page, with its labels in place, will now refuse to show $105. It will add 10 and 5 and say $15. Of course, a correct total is only half the job. That total still has to sit somewhere on the screen—beside the button, beneath the picture, lined up with everything else. And for a surprisingly long stretch of the web's history, simply putting two boxes side by side and centering a third was one of the hardest things a front-end engineer could be asked to do.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="01-craft-behind-the-glass.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Chapter 1: The Craft Behind the Glass</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="03-flexible-boxes.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Chapter 3: Flexible Boxes</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

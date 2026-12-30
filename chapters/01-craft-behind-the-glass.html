@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 01: The Craft Behind the Glass — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="How a single button quietly expands into 48 distinct interface states across interaction feedback, layouts, color themes, and writing directions."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="01-craft-behind-the-glass">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 01 · The Craft Behind the Glass</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 01</p>
+        <h1 class="chapter-title">The Craft Behind the Glass</h1>
+        <p class="chapter-dek">
+          How a single button quietly expands into 48 distinct interface states across interaction feedback, layouts, color themes, and writing directions.
+        </p>
+      </header>
+
+      <p>
+        It's February 2006 in Sunnyvale, California, and Yahoo is one of the busiest places on the internet. Millions of people a day read its news, check its mail, and look up the weather on its pages. Inside the company, a web developer named Nate Koechley has been thinking about an awkward problem.
+      </p>
+
+      <p>
+        Yahoo's visitors arrive in dozens of different browsers, some brand new, some years out of date, each with its own small habits. Building every page so it looks exactly the same in all of them would take forever, and it might not even be possible. So that month, Koechley and his colleagues published a short document with a plain name: <em>Graded Browser Support</em>.
+      </p>
+
+      <h2>Graded Browser Support</h2>
+
+      <p>
+        The idea was simple and a little bit freeing. Not every browser has to get an identical experience. The modern, well-tested ones get the full design with every animation and every flourish. The oldest and rarest ones get something plainer.
+      </p>
+
+      <p>
+        But everyone in every browser gets the content—the words, the links, the forms. Nothing essential is ever locked away. In his own phrase, “availability and accessibility of content should be our key priority.”
+      </p>
+
+      <p>
+        That small document is a good place to start because it captures something about a job that was only just getting its name. Koechley had been one of Yahoo's first web developers, and he helped establish what the company came to call front-end engineering. A few years later, he gave a long talk with the title <em>Professional Frontend Engineering</em>, and in 2009 developers were passing it around to each other as a kind of manifesto. It explained, perhaps for the first time in one place, how demanding the work really was.
+      </p>
+
+      <h2>The Stage Crew Behind the Curtain</h2>
+
+      <p>
+        So let's take up the question his talk was answering: what does a front-end engineer actually do? The short answer is that they build the part of software that people see and touch—the buttons, the menus, the forms, the pages, the little spinning wheel that says “please wait.” Everything on your side of the glass.
+      </p>
+
+      <p>
+        But that short answer hides almost all of the work. The web's building blocks come together cleanly: HTML for the labels, CSS for the look, JavaScript for the behavior, and the browser that paints it all onto your screen. Here, we won't retell that history. We'll go one level deeper into the craft of using those pieces well, day after day, on real products used by real people.
+      </p>
+
+      <p>
+        A helpful way to picture it is the theater. When you sit in the audience, you see the actors, the lights, the painted scenery, and the costumes. If the evening goes well, you never think about anyone else. But behind the curtain, there's a stage crew.
+      </p>
+
+      <p>
+        Someone is checking that the trap door opens at exactly the right moment. Someone has rehearsed a scene change so it takes 8 seconds instead of 40. Someone is standing in the dark with a spare prop in case the first one breaks. The crew's whole art is not being noticed. If you see them, something went wrong.
+      </p>
+
+      <p>
+        Front-end engineering is that crew. The designer imagines how the stage should look. The backend engineers on the far side of the building keep the theater supplied with power and water and tickets. And the front-end engineer makes sure that on this particular night, in this particular seat, for this particular person, the show actually runs.
+      </p>
+
+      <h2>One Button, Forty-Eight Versions</h2>
+
+      <p>
+        What makes that hard is that there isn't one seat. There are millions. And every one of them is different. Let's make that concrete with something tiny: a single button. Say it's the button on a shopping site that reads “Add to basket.” To a visitor, it's just a button. But a front-end engineer has to decide how it behaves in every situation it might meet.
+      </p>
+
+      <p>
+        First, it has states. There's the ordinary resting look, and there's how it looks when a mouse hovers over it. There's how it looks at the moment it's pressed. And there's a disabled look for when the item is out of stock and pressing it should do nothing. That's four states.
+      </p>
+
+      <p>
+        Then there are screens. Say the site has three main layouts—one for phones, one for tablets, and one for desktops—and the button changes size and position in each. Four states across three layouts makes 12 versions.
+      </p>
+
+      <p>
+        Many sites now offer a light theme and a dark theme. Twelve versions in two themes makes 24. And if the site is sold in a language written from right to left, like Arabic or Hebrew, the whole layout flips, and the little basket icon may need to move to the other side of the words. Twenty-four versions in two directions makes 48.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">48 variations</span>
+        <p>
+          4 states &times; 3 layouts &times; 2 themes &times; 2 writing directions — all for a single “Add to basket” button.
+        </p>
+      </blockquote>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch01-button-matrix"
+        aria-label="Interactive 48-variation button matrix"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">48-Variation Button Matrix</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Explore how four interaction states, three viewport layouts, two color themes, and two reading directions combine into 48 distinct versions of a single button.
+        </figcaption>
+      </figure>
+
+      <p>
+        And we haven't yet asked what happens when the network is slow and nothing comes back for 5 seconds after the press. Or what a screen reader says aloud to someone who can't see it. Or whether it can be reached by someone who only uses a keyboard. Or what happens if the shopper presses it twice quickly because the first press seemed to do nothing. Every one of those is a small decision. A good front-end engineer makes hundreds of them a week, and most of them are invisible when they're made well.
+      </p>
+
+      <h2>A Very Different Place to Write Software</h2>
+
+      <p>
+        It's fair to wonder how this became a profession of its own. For the web's first decade, most pages were documents. A page was something you read, and then you clicked a link and got a whole new page. The work of building it was often split between a designer who drew it and a programmer on the server who generated it. The HTML and CSS were sometimes treated as a finishing touch—the last coat of paint.
+      </p>
+
+      <p>
+        Then pages started behaving like programs. You could drag a map, type into a box and see suggestions appear, and read your email without the page ever reloading. What matters for us is the consequence: suddenly, a large share of the real logic of an application lived in the browser, running on the visitor's own device.
+      </p>
+
+      <p>
+        That's a very different place to write software. On a server, the programmer chooses the machine. They know its speed, its memory, and its operating system. They can watch it, restart it, and upgrade it whenever they like.
+      </p>
+
+      <p>
+        In the browser, the programmer chooses nothing. Your code runs on a brand new laptop and on a five-year-old phone with a cracked screen, on fast office fiber and on a train going into a tunnel. It runs in a browser updated last week and in one that hasn't been updated in years—with a mouse, with a finger, with a keyboard alone, or through a screen reader; in English, in Japanese, and in Arabic. You don't control the stage, the lighting, the seats, or the audience. You only control the script and the crew.
+      </p>
+
+      <p>
+        That's what Koechley's graded support was really about. It was an early, honest admission that the front-end engineer never fully controls the conditions. So the craft has to be built around resilience: start with something that works everywhere and layer improvements on top for the browsers that can handle them. Engineers came to call that general approach <em>progressive enhancement</em>.
+      </p>
+
+      <h2>An Ordinary Working Day</h2>
+
+      <p>
+        As for an ordinary working day, a front-end engineer might spend the morning turning a designer's drawing into a real working screen and discovering all the questions the drawing didn't answer. What happens when the product name is very long? What happens when there are no products at all? What does the page look like while it's still loading?
+      </p>
+
+      <p>
+        They might spend lunchtime chasing a bug that only happens on one kind of phone, in one browser, when the phone is turned sideways. In the afternoon, they might be measuring why a page takes 4 seconds to become usable on a cheap phone and trimming it down to 2, or writing tests so that tomorrow's change doesn't quietly break today's button, or sitting with a designer agreeing on a shared set of colors and spacing so that the whole product stops drifting into slightly different shades of blue.
+      </p>
+
+      <h2>The Journey Ahead</h2>
+
+      <p>
+        We'll start with the language itself and the tools that catch mistakes before anyone sees them. Then we'll look at layout—the art of putting boxes on a screen so they bend gracefully at any size. We'll build interfaces out of reusable pieces, ask where the truth about an application should live, and explore how an interface can have moods.
+      </p>
+
+      <p>
+        We'll look at animation and the hunt for smoothness, at letters and at pictures, and at the forms where so much of life gets done. We'll learn how a page can speak every language and read in every direction. Then we'll pack it all up for the journey to your device, prove that it works, look inside it with the tools engineers use, and finish with the shared language that holds a large product together.
+      </p>
+
+      <p>
+        Along the way, we'll meet a Danish compiler builder, a professor who studied the cockpit software of a fighter jet, a programmer whose debugging tool changed a whole profession, and a few people who simply got tired of a problem and fixed it.
+      </p>
+
+      <p>
+        It's a craft of small things: a millisecond here, a kilobyte there, a word in an error message, a pixel of space between two buttons. None of them matter on their own. Together, they're the difference between a product that feels like it reads your mind and one that makes you want to throw your phone across the room.
+      </p>
+
+      <p>
+        And the first small thing is a mistake. Every programmer makes them. The question is when you find out. In 2012, a Danish engineer who had already built several famous programming tools came to believe that JavaScript developers were finding out far too late—and he set out to move that moment much earlier.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="00-introduction.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Introduction</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="02-types-before-runtime.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Chapter 2: Types Before Runtime</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>
