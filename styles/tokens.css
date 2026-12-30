@@ -1,0 +1,286 @@
+/* ==========================================================================
+   The Quiet Craft — Design Tokens
+   Pure CSS custom properties for Light, Night, and Sepia themes,
+   typography, spacing, radii, elevation, and motion.
+   ========================================================================== */
+
+:root {
+  /* --- Font Stacks (System-only, zero external font requests) --- */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
+    Georgia, "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  /* Active reading and UI font roles */
+  --font-body: var(--font-serif);
+  --font-heading: var(--font-serif);
+  --font-ui: var(--font-sans);
+
+  /* --- Typography Scale --- */
+  --font-size-scale: 1;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-reading: calc(var(--text-base) * var(--font-size-scale));
+  --text-md: calc(1.125rem * var(--font-size-scale));
+  --text-lg: calc(1.3125rem * var(--font-size-scale));
+  --text-xl: calc(1.625rem * var(--font-size-scale));
+  --text-2xl: calc(2rem * var(--font-size-scale));
+  --text-3xl: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+
+  /* --- Line Heights & Prose Measure --- */
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-normal: 1.6;
+  --leading-reading: 1.75;
+
+  --measure-min: 65ch;
+  --measure-prose: 68ch;
+  --measure-max: 72ch;
+
+  /* --- Spacing Scale (4px base rhythm) --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* --- Border Radii --- */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 9999px;
+
+  /* --- Border Widths & Focus Ring --- */
+  --border-thin: 1px;
+  --border-medium: 2px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* --- Layout Dimensions --- */
+  --header-block-size: 3.25rem;
+  --progress-block-size: 2px;
+  --content-wide-gutter: 3.5rem;
+
+  /* --- Layering --- */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-progress: 30;
+  --z-skip: 50;
+
+  /* --- Motion (transform & opacity only) --- */
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* --- Default Semantic Color Palette (Light Theme) --- */
+  color-scheme: light;
+
+  --color-bg: #FAF9F6;
+  --color-surface: #F2EFE9;
+  --color-surface-subtle: #E9E5DC;
+  --color-surface-elevated: #FFFFFF;
+  --color-header-bg: rgba(250, 249, 246, 0.94);
+
+  --color-text: #1F2328;
+  --color-text-muted: #525B65;
+  --color-text-subtle: #646E78;
+
+  --color-border: #D9D4C9;
+  --color-border-strong: #B8B0A0;
+
+  --color-accent: #8C4A27;
+  --color-accent-hover: #6E381B;
+  --color-accent-soft: rgba(140, 74, 39, 0.10);
+  --color-accent-contrast: #FAF9F6;
+
+  --color-focus: #1D5FA7;
+
+  /* Semantic Lab & Diagram Accents */
+  --color-info: #1F5D99;
+  --color-info-soft: rgba(31, 93, 153, 0.12);
+  --color-success: #1E6B45;
+  --color-success-soft: rgba(30, 107, 69, 0.12);
+  --color-warning: #8F5B00;
+  --color-warning-soft: rgba(143, 91, 0, 0.14);
+  --color-danger: #A82A2A;
+  --color-danger-soft: rgba(168, 42, 42, 0.12);
+
+  /* Code & Diagram Neutrals */
+  --color-code-bg: #EFECE5;
+  --color-diagram-grid: rgba(31, 35, 40, 0.08);
+  --color-diagram-stroke: #3C434B;
+
+  /* Subtle Elevation */
+  --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 35, 40, 0.08);
+}
+
+/* ==========================================================================
+   Theme: Light (Explicit)
+   Crisp warm paper (#FAF9F6) with deep charcoal ink (#1F2328)
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #FAF9F6;
+  --color-surface: #F2EFE9;
+  --color-surface-subtle: #E9E5DC;
+  --color-surface-elevated: #FFFFFF;
+  --color-header-bg: rgba(250, 249, 246, 0.94);
+
+  --color-text: #1F2328;
+  --color-text-muted: #525B65;
+  --color-text-subtle: #646E78;
+
+  --color-border: #D9D4C9;
+  --color-border-strong: #B8B0A0;
+
+  --color-accent: #8C4A27;
+  --color-accent-hover: #6E381B;
+  --color-accent-soft: rgba(140, 74, 39, 0.10);
+  --color-accent-contrast: #FAF9F6;
+
+  --color-focus: #1D5FA7;
+
+  --color-info: #1F5D99;
+  --color-info-soft: rgba(31, 93, 153, 0.12);
+  --color-success: #1E6B45;
+  --color-success-soft: rgba(30, 107, 69, 0.12);
+  --color-warning: #8F5B00;
+  --color-warning-soft: rgba(143, 91, 0, 0.14);
+  --color-danger: #A82A2A;
+  --color-danger-soft: rgba(168, 42, 42, 0.12);
+
+  --color-code-bg: #EFECE5;
+  --color-diagram-grid: rgba(31, 35, 40, 0.08);
+  --color-diagram-stroke: #3C434B;
+
+  --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 35, 40, 0.08);
+}
+
+/* ==========================================================================
+   Theme: Night / Calm
+   Deep slate (#14171A) with soft off-white ink (#D8DCE2) and muted warm accents
+   ========================================================================== */
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --color-bg: #14171A;
+  --color-surface: #1B1F24;
+  --color-surface-subtle: #232830;
+  --color-surface-elevated: #2A303A;
+  --color-header-bg: rgba(20, 23, 26, 0.94);
+
+  --color-text: #D8DCE2;
+  --color-text-muted: #9AA3B0;
+  --color-text-subtle: #838E9D;
+
+  --color-border: #2C333D;
+  --color-border-strong: #434D5B;
+
+  --color-accent: #D49A6A;
+  --color-accent-hover: #E3AF84;
+  --color-accent-soft: rgba(212, 154, 106, 0.14);
+  --color-accent-contrast: #14171A;
+
+  --color-focus: #7EB6F6;
+
+  --color-info: #7CB4E8;
+  --color-info-soft: rgba(124, 180, 232, 0.16);
+  --color-success: #6CC296;
+  --color-success-soft: rgba(108, 194, 150, 0.16);
+  --color-warning: #DFB05C;
+  --color-warning-soft: rgba(223, 176, 92, 0.16);
+  --color-danger: #E27D7D;
+  --color-danger-soft: rgba(226, 125, 125, 0.16);
+
+  --color-code-bg: #1F242B;
+  --color-diagram-grid: rgba(216, 220, 226, 0.08);
+  --color-diagram-stroke: #B7C0CC;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   Theme: Sepia
+   Warm archival parchment (#F4ECD8) with deep espresso ink (#3B2F2F)
+   ========================================================================== */
+[data-theme="sepia"] {
+  color-scheme: light;
+
+  --color-bg: #F4ECD8;
+  --color-surface: #EBE0C6;
+  --color-surface-subtle: #E2D4B5;
+  --color-surface-elevated: #FAF4E6;
+  --color-header-bg: rgba(244, 236, 216, 0.94);
+
+  --color-text: #3B2F2F;
+  --color-text-muted: #68574E;
+  --color-text-subtle: #78665B;
+
+  --color-border: #D2C2A2;
+  --color-border-strong: #B19D78;
+
+  --color-accent: #854420;
+  --color-accent-hover: #673215;
+  --color-accent-soft: rgba(133, 68, 32, 0.11);
+  --color-accent-contrast: #FAF4E6;
+
+  --color-focus: #275782;
+
+  --color-info: #275782;
+  --color-info-soft: rgba(39, 87, 130, 0.12);
+  --color-success: #286443;
+  --color-success-soft: rgba(40, 100, 67, 0.12);
+  --color-warning: #855306;
+  --color-warning-soft: rgba(133, 83, 6, 0.14);
+  --color-danger: #9C2C2C;
+  --color-danger-soft: rgba(156, 44, 44, 0.12);
+
+  --color-code-bg: #E9DEC3;
+  --color-diagram-grid: rgba(59, 47, 47, 0.08);
+  --color-diagram-stroke: #564545;
+
+  --shadow-sm: 0 1px 2px rgba(59, 47, 47, 0.08);
+  --shadow-md: 0 4px 12px rgba(59, 47, 47, 0.10);
+}
+
+/* ==========================================================================
+   Reader Typography Preferences
+   ========================================================================== */
+[data-font="serif"] {
+  --font-body: var(--font-serif);
+  --font-heading: var(--font-serif);
+}
+
+[data-font="sans"] {
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+}
+
+/* Font-size steps toggled by reader.js (A- / A+) */
+[data-font-size="-2"] { --font-size-scale: 0.875; }
+[data-font-size="-1"] { --font-size-scale: 0.9375; }
+[data-font-size="0"]  { --font-size-scale: 1; }
+[data-font-size="1"]  { --font-size-scale: 1.09; }
+[data-font-size="2"]  { --font-size-scale: 1.18; }
+[data-font-size="3"]  { --font-size-scale: 1.28; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

@@ -1,0 +1,189 @@
+[
+  {
+    "id": "00",
+    "number": 0,
+    "slug": "00-introduction",
+    "path": "chapters/00-introduction.html",
+    "title": "Introduction",
+    "summary": "An invitation to frontend engineering as a quiet, deliberate craft shaped by browser constraints, visual precision, and human-centered design.",
+    "prev": null,
+    "next": "01-craft-behind-the-glass",
+    "labs": []
+  },
+  {
+    "id": "01",
+    "number": 1,
+    "slug": "01-craft-behind-the-glass",
+    "path": "chapters/01-craft-behind-the-glass.html",
+    "title": "The Craft Behind the Glass",
+    "summary": "How a single button quietly expands into 48 distinct interface states across interaction feedback, layouts, color themes, and writing directions.",
+    "prev": "00-introduction",
+    "next": "02-types-before-runtime",
+    "labs": ["ch01-button-matrix"]
+  },
+  {
+    "id": "02",
+    "number": 2,
+    "slug": "02-types-before-runtime",
+    "path": "chapters/02-types-before-runtime.html",
+    "title": "Types Before Runtime",
+    "summary": "How static type systems and TypeScript catch silent coercions and mismatched contracts during compilation before code ever reaches a user's browser.",
+    "prev": "01-craft-behind-the-glass",
+    "next": "03-flexible-boxes",
+    "labs": ["ch02-type-pipeline"]
+  },
+  {
+    "id": "03",
+    "number": 3,
+    "slug": "03-flexible-boxes",
+    "path": "chapters/03-flexible-boxes.html",
+    "title": "Flexible Boxes",
+    "summary": "One-dimensional space distribution with CSS Flexbox: resolving flex-basis, flex-grow, and flex-shrink across wide desktops and narrow viewports.",
+    "prev": "02-types-before-runtime",
+    "next": "04-two-dimensional-grids",
+    "labs": ["ch03-flexbox-shelf"]
+  },
+  {
+    "id": "04",
+    "number": 4,
+    "slug": "04-two-dimensional-grids",
+    "path": "chapters/04-two-dimensional-grids.html",
+    "title": "Two-Dimensional Grids",
+    "summary": "Translating Swiss typographic grids into CSS Grid with explicit tracks, gutters, and responsive layout reflow powered by grid-template-areas.",
+    "prev": "03-flexible-boxes",
+    "next": "05-components-and-encapsulation",
+    "labs": ["ch04-grid-calculator"]
+  },
+  {
+    "id": "05",
+    "number": 5,
+    "slug": "05-components-and-encapsulation",
+    "path": "chapters/05-components-and-encapsulation.html",
+    "title": "Components and Encapsulation",
+    "summary": "Structuring interfaces into isolated component trees and Shadow DOM boundaries to defeat style leakage and the compounding risk of duplicated code.",
+    "prev": "04-two-dimensional-grids",
+    "next": "06-predictable-state",
+    "labs": ["ch05-component-isolation"]
+  },
+  {
+    "id": "06",
+    "number": 6,
+    "slug": "06-predictable-state",
+    "path": "chapters/06-predictable-state.html",
+    "title": "Predictable State",
+    "summary": "Unidirectional data flow, pure reducers, and immutable action logs that turn elusive interface bugs into deterministic, replayable timelines.",
+    "prev": "05-components-and-encapsulation",
+    "next": "07-statecharts-over-flags",
+    "labs": ["ch06-redux-timetravel"]
+  },
+  {
+    "id": "07",
+    "number": 7,
+    "slug": "07-statecharts-over-flags",
+    "path": "chapters/07-statecharts-over-flags.html",
+    "title": "Statecharts Over Flags",
+    "summary": "Eliminating impossible interface states by replacing entangled boolean flags with explicit finite state machines and hierarchical statecharts.",
+    "prev": "06-predictable-state",
+    "next": "08-sixty-frames-per-second",
+    "labs": ["ch07-statechart"]
+  },
+  {
+    "id": "08",
+    "number": 8,
+    "slug": "08-sixty-frames-per-second",
+    "path": "chapters/08-sixty-frames-per-second.html",
+    "title": "Sixty Frames Per Second",
+    "summary": "Inside the browser rendering pipeline: 16.67ms and 8.33ms frame budgets, requestAnimationFrame synchronization, and compositor-only transform and opacity motion.",
+    "prev": "07-statecharts-over-flags",
+    "next": "09-web-typography",
+    "labs": ["ch08-frame-timeline"]
+  },
+  {
+    "id": "09",
+    "number": 9,
+    "slug": "09-web-typography",
+    "path": "chapters/09-web-typography.html",
+    "title": "Web Typography",
+    "summary": "Balancing legibility and speed through WOFF2 compression, FOUT versus FOIT loading timelines, unicode-range subsetting, and variable font axes.",
+    "prev": "08-sixty-frames-per-second",
+    "next": "10-responsive-images",
+    "labs": ["ch09-font-loading"]
+  },
+  {
+    "id": "10",
+    "number": 10,
+    "slug": "10-responsive-images",
+    "path": "chapters/10-responsive-images.html",
+    "title": "Responsive Images",
+    "summary": "Managing pixel dimensions, decoded memory budgets, modern WebP and AVIF encoding, responsive image candidates, and art-directed crops.",
+    "prev": "09-web-typography",
+    "next": "11-forms-and-validation",
+    "labs": ["ch10-image-funnel"]
+  },
+  {
+    "id": "11",
+    "number": 11,
+    "slug": "11-forms-and-validation",
+    "path": "chapters/11-forms-and-validation.html",
+    "title": "Forms and Validation",
+    "summary": "Crafting calm, accessible input flows with explicit labels, polite on-blur validation timing, and clear recovery paths for human error.",
+    "prev": "10-responsive-images",
+    "next": "12-global-interfaces",
+    "labs": ["ch11-form-validation"]
+  },
+  {
+    "id": "12",
+    "number": 12,
+    "slug": "12-global-interfaces",
+    "path": "chapters/12-global-interfaces.html",
+    "title": "Global Interfaces",
+    "summary": "Building for a multilingual web using CSS logical properties, LTR-to-RTL layout mirroring, non-mirrored media conventions, and locale-aware pluralization.",
+    "prev": "11-forms-and-validation",
+    "next": "13-bundlers-and-code-splitting",
+    "labs": ["ch12-rtl-plurals"]
+  },
+  {
+    "id": "13",
+    "number": 13,
+    "slug": "13-bundlers-and-code-splitting",
+    "path": "chapters/13-bundlers-and-code-splitting.html",
+    "title": "Bundlers and Code Splitting",
+    "summary": "How module graphs, tree-shaking, route-level code splitting, and content-hashed chunks trim initial transfers and protect long-term caches.",
+    "prev": "12-global-interfaces",
+    "next": "14-testing-the-interface",
+    "labs": ["ch13-bundle-splitter"]
+  },
+  {
+    "id": "14",
+    "number": 14,
+    "slug": "14-testing-the-interface",
+    "path": "chapters/14-testing-the-interface.html",
+    "title": "Testing the Interface",
+    "summary": "Allocating time across unit, integration, and end-to-end test layers while understanding how small per-test flakiness compounds across a suite.",
+    "prev": "13-bundlers-and-code-splitting",
+    "next": "15-measuring-performance",
+    "labs": ["ch14-testing-pyramid"]
+  },
+  {
+    "id": "15",
+    "number": 15,
+    "slug": "15-measuring-performance",
+    "path": "chapters/15-measuring-performance.html",
+    "title": "Measuring Performance",
+    "summary": "Diagnosing real bottlenecks with network waterfalls, preload hints, and main-thread flame charts to eliminate long tasks and stalled renders.",
+    "prev": "14-testing-the-interface",
+    "next": "16-a-shared-language",
+    "labs": ["ch15-network-waterfall"]
+  },
+  {
+    "id": "16",
+    "number": 16,
+    "slug": "16-a-shared-language",
+    "path": "chapters/16-a-shared-language.html",
+    "title": "A Shared Language",
+    "summary": "Layering primitive and semantic design tokens to give designers and engineers one coherent, themeable vocabulary across an entire interface.",
+    "prev": "15-measuring-performance",
+    "next": null,
+    "labs": ["ch16-design-tokens"]
+  }
+]

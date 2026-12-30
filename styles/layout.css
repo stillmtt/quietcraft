@@ -1,0 +1,759 @@
+/* ==========================================================================
+   The Quiet Craft — Reading Shell & Layout
+   Responsive CSS Grid reading layout using CSS logical properties only.
+   Prose measure: 65ch–72ch, generous 1.75 line-height, slim sticky top bar,
+   only transform and opacity animated, prefers-reduced-motion respected.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+  text-rendering: optimizeLegibility;
+}
+
+/* --- Accessible Focus & Skip Link --- */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: var(--z-skip);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+  opacity: 0;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Sticky Slim Top Bar & Reading Progress
+   ========================================================================== */
+.reader-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--color-header-bg);
+  backdrop-filter: blur(8px);
+  border-block-end: var(--border-thin) solid var(--color-border);
+  font-family: var(--font-ui);
+}
+
+.reader-bar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--header-block-size);
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+}
+
+.reader-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.reader-home-link {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.reader-home-link:hover {
+  color: var(--color-accent);
+}
+
+.reader-divider {
+  color: var(--color-border-strong);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.reader-chapter-title {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+
+/* --- Reader Controls Cluster --- */
+.reader-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  gap: 2px;
+}
+
+.control-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 1.75rem;
+  min-inline-size: 1.75rem;
+  padding-block: 0.125rem;
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.control-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: var(--color-surface-subtle);
+}
+
+.control-btn[aria-pressed="true"] {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.control-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- Reading Progress Bar (Compositor-only scaleX) --- */
+.reading-progress {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: var(--progress-block-size);
+  background-color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: var(--z-progress);
+}
+
+.reading-progress-fill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--color-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+[dir="rtl"] .reading-progress-fill {
+  transform-origin: 100% 50%;
+}
+
+/* ==========================================================================
+   Main CSS Grid Reading Shell
+   Tracks: [full] -> [wide] -> [prose (65ch–72ch)] -> [wide] -> [full]
+   ========================================================================== */
+.reading-shell {
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--space-4), 1fr)
+    [wide-start] minmax(0, var(--content-wide-gutter))
+    [prose-start] minmax(0, clamp(var(--measure-min), var(--measure-prose), var(--measure-max)))
+    [prose-end] minmax(0, var(--content-wide-gutter))
+    [wide-end] minmax(var(--space-4), 1fr)
+    [full-end];
+  align-content: start;
+  padding-block-start: var(--space-10);
+  padding-block-end: var(--space-16);
+}
+
+.reading-shell > * {
+  grid-column: prose;
+  min-inline-size: 0;
+}
+
+.reading-shell > .wide,
+.reading-shell > .lab-slot {
+  grid-column: wide;
+}
+
+.reading-shell > .full {
+  grid-column: full;
+}
+
+/* Article flow inside prose or direct child */
+.chapter-article {
+  grid-column: full;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+@supports not (grid-template-columns: subgrid) {
+  .chapter-article {
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(var(--space-4), 1fr)
+      [wide-start] minmax(0, var(--content-wide-gutter))
+      [prose-start] minmax(0, clamp(var(--measure-min), var(--measure-prose), var(--measure-max)))
+      [prose-end] minmax(0, var(--content-wide-gutter))
+      [wide-end] minmax(var(--space-4), 1fr)
+      [full-end];
+  }
+}
+
+.chapter-article > * {
+  grid-column: prose;
+  min-inline-size: 0;
+}
+
+.chapter-article > .wide,
+.chapter-article > .lab-slot {
+  grid-column: wide;
+}
+
+.chapter-article > .full {
+  grid-column: full;
+}
+
+/* ==========================================================================
+   Chapter Header & Prose Typography
+   ========================================================================== */
+.chapter-header {
+  margin-block-end: var(--space-10);
+  padding-block-end: var(--space-6);
+  border-block-end: var(--border-thin) solid var(--color-border);
+}
+
+.chapter-kicker {
+  margin-block: 0 var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.chapter-title {
+  margin-block: 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.chapter-dek {
+  margin-block: 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
+.chapter-article h2 {
+  margin-block-start: var(--space-12);
+  margin-block-end: var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  scroll-margin-block-start: calc(var(--header-block-size) + var(--space-6));
+}
+
+.chapter-article h3 {
+  margin-block-start: var(--space-8);
+  margin-block-end: var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+  scroll-margin-block-start: calc(var(--header-block-size) + var(--space-6));
+}
+
+.chapter-article p {
+  margin-block-start: 0;
+  margin-block-end: var(--space-5);
+}
+
+.chapter-article ul,
+.chapter-article ol {
+  margin-block-start: 0;
+  margin-block-end: var(--space-5);
+  padding-inline-start: var(--space-6);
+}
+
+.chapter-article li {
+  margin-block-end: var(--space-2);
+}
+
+.chapter-article a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+.chapter-article a:hover {
+  color: var(--color-accent-hover);
+}
+
+/* Pull-quotes and callouts */
+.chapter-article blockquote,
+.pull-quote {
+  margin-block: var(--space-8);
+  margin-inline: 0;
+  padding-block: var(--space-3);
+  padding-inline-start: var(--space-5);
+  padding-inline-end: var(--space-4);
+  border-inline-start: 3px solid var(--color-accent);
+  background-color: var(--color-accent-soft);
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.chapter-article blockquote p:last-child,
+.pull-quote p:last-child {
+  margin-block-end: 0;
+}
+
+.pull-quote-stat {
+  display: block;
+  margin-block-end: var(--space-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+  color: var(--color-accent);
+}
+
+/* Inline & block code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding-block: 0.1em;
+  padding-inline: 0.35em;
+  background-color: var(--color-code-bg);
+  border-radius: var(--radius-xs);
+}
+
+pre {
+  margin-block: var(--space-6);
+  margin-inline: 0;
+  padding-block: var(--space-4);
+  padding-inline: var(--space-5);
+  background-color: var(--color-code-bg);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-inline: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+pre code {
+  padding: 0;
+  background-color: transparent;
+  font-size: inherit;
+}
+
+hr {
+  border: 0;
+  border-block-start: var(--border-thin) solid var(--color-border);
+  margin-block: var(--space-10);
+}
+
+/* ==========================================================================
+   Book Cover & Table of Contents (index.html)
+   ========================================================================== */
+.book-hero {
+  margin-block-end: var(--space-10);
+  padding-block-end: var(--space-8);
+  border-block-end: var(--border-thin) solid var(--color-border);
+}
+
+.book-title {
+  margin-block: 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 1.75rem + 2.5vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.book-subtitle {
+  margin-block: 0 var(--space-6);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
+.book-progress-panel {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+}
+
+.book-progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.book-progress-track {
+  block-size: 0.375rem;
+  inline-size: 100%;
+  background-color: var(--color-surface-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.book-progress-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--color-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform var(--duration-normal) var(--ease-standard);
+}
+
+[dir="rtl"] .book-progress-bar {
+  transform-origin: 100% 50%;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-4);
+}
+
+.toc-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  padding-inline: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.toc-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+}
+
+.toc-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.toc-card-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.toc-card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+.toc-card-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
+.read-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: 0.125rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.read-badge[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Chapter Footer & Prev / Next Navigation
+   ========================================================================== */
+.chapter-footer {
+  margin-block-start: var(--space-12);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--border-thin) solid var(--color-border);
+  font-family: var(--font-ui);
+}
+
+.chapter-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-end: var(--space-6);
+}
+
+.read-toggle-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.25rem;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.read-toggle-btn[aria-pressed="true"] {
+  background-color: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.keyboard-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.keyboard-hint kbd {
+  display: inline-block;
+  padding-block: 0.1rem;
+  padding-inline: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.chapter-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.chapter-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.chapter-nav-link:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+
+.chapter-nav-link--next {
+  text-align: end;
+  grid-column: 2;
+}
+
+.chapter-nav-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.chapter-nav-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.site-footer {
+  border-block-start: var(--border-thin) solid var(--color-border);
+  padding-block: var(--space-6);
+  padding-inline: var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (360px – 1440px, zero horizontal overflow)
+   ========================================================================== */
+@media (max-width: 48rem) {
+  .reading-shell,
+  .chapter-article {
+    grid-template-columns:
+      [full-start] var(--space-4)
+      [wide-start prose-start] minmax(0, 1fr)
+      [prose-end wide-end] var(--space-4)
+      [full-end];
+  }
+
+  .reading-shell {
+    padding-block-start: var(--space-6);
+    padding-block-end: var(--space-12);
+  }
+
+  .reader-bar-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .reader-controls {
+    justify-content: flex-start;
+  }
+
+  .chapter-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapter-nav-link--next {
+    grid-column: 1;
+    text-align: start;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Preference
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .toc-card:hover,
+  .chapter-nav-link:hover {
+    transform: none;
+  }
+}
