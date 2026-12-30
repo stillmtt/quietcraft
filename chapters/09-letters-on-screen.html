@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 9: Letters on Screen — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Balancing legibility and speed through WOFF compression, FOUT versus FOIT loading timelines, unicode-range subsetting, and variable font axes."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="09-letters-on-screen">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 9 · Letters on Screen</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 09</p>
+        <h1 class="chapter-title">Letters on Screen</h1>
+        <p class="chapter-dek">
+          Balancing legibility and speed through WOFF compression, FOUT versus FOIT loading timelines, unicode-range subsetting, and variable font axes.
+        </p>
+      </header>
+
+      <p>
+        On the 19th of May 2010, at its yearly developer conference in San Francisco, Google announced something that sounded small: a free collection of fonts that any website could use with nothing to install and nothing to pay. It was called the Google Font Directory, and the service that delivered the fonts was called the Google Font API. Two engineers, Raph Levien and David Kuettel, wrote the announcement.
+      </p>
+
+      <p>
+        The collection was modest at first. Among its fonts were Droid Sans and Droid Serif, which had been designed for Google's Android phones. At launch, it supported only the letters of Western European languages, but it grew year after year into the service most people now call Google Fonts, and it helped change the look of the web.
+      </p>
+
+      <h2>The Era of Web-Safe Fonts</h2>
+
+      <p>
+        To feel why it mattered, you need to remember what came before. For most of the web's early life, a page could only show text in a font that was already installed on the visitor's computer, and the fonts that almost everyone had were a short list: Arial, Times New Roman, Georgia, Verdana, and a handful of others. Designers called them the web-safe fonts.
+      </p>
+
+      <p>
+        If a designer wanted a headline in a distinctive typeface, the usual answer was to make a picture of the headline. That looked right, but it couldn't be searched, couldn't be copied, couldn't be resized gracefully, and couldn't be read aloud by a screen reader unless someone remembered to add a description.
+      </p>
+
+      <p>
+        CSS had actually described a way to download fonts as far back as the late 1990s. A rule called <code>@font-face</code> let a page say, "here is a font, and here is where to fetch it." But for years it went mostly unused. Browsers disagreed about which file formats to accept, and type designers were understandably nervous about putting their work on the open web where anyone could copy it.
+      </p>
+
+      <p>
+        By around 2010, those knots were loosening. Browsers had begun to agree on formats, including one made specially for the web called WOFF, the Web Open Font Format. Foundries began offering licenses for web use, and free, openly licensed collections like Google's meant a small site could use a good typeface without a lawyer.
+      </p>
+
+      <h2>Waiting for the Letters: FOUT vs. FOIT</h2>
+
+      <p>
+        So web fonts arrived, and with them came a brand-new problem. A font is a file, and files take time to download. The page's text can arrive in a fraction of a second, but the font it's supposed to be shown in might still be on its way. So the browser faces a choice: while it's waiting, it can show the words in a fallback font that's already on the device and then swap to the right one when it arrives, or it can hide the words until the proper font is ready.
+      </p>
+
+      <p>
+        In October 2009, a developer named Paul Irish wrote a blog post about exactly this. Firefox and Opera, he explained, showed the text in a fallback font first and then switched, so for a moment the page flashed from one typeface to another. He gave that flicker a name: the flash of unstyled text, or FOUT for short. Browsers built on WebKit, like Safari, took the other path. They deliberately kept the text invisible until the font was ready.
+      </p>
+
+      <p>
+        Each approach has a cost. The flash is a little jarring: the words appear in one shape and then a moment later change into another. Because the two fonts usually have slightly different widths, lines can rewrap and paragraphs can shuffle up or down under your eyes. In web performance, that kind of jump is called a layout shift. Invisible text is quieter, but on a slow connection it can be much worse. You're looking at a page with headings, buttons, and empty spaces where the words should be. Engineers came to call this the flash of invisible text.
+      </p>
+
+      <h3>A 4.5-Second Loading Timeline</h3>
+
+      <p>
+        Let's put numbers on it. Say you're on a weak phone signal, and the font file takes 4.5 seconds to arrive. Everything else on the page is ready after 1 second. With text hidden until the font arrives, you'd see a page with no words at all for 4.5 seconds.
+      </p>
+
+      <p>
+        Browsers eventually settled on a compromise: hide the text for up to about 3 seconds, and if the font still hasn't come, show the fallback. In our example, that's 3 seconds of blank text, then the fallback appears, and then at 4.5 seconds the proper font swaps in with a little jump. That's still 3 seconds of staring at nothing.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">3.0 s</span>
+        <p>
+          Under the browser compromise timeline, a font arriving at 4.5 seconds still leaves readers staring at blank space for 3 full seconds before fallback text appears.
+        </p>
+      </blockquote>
+
+      <p>
+        So CSS added a setting called <code>font-display</code>, which lets the front-end engineer choose. One option, called <code>swap</code>, shows the fallback immediately and swaps when the font arrives; in our example, you'd be reading from the first second. Another option says to use the web font only if it arrives almost immediately, and otherwise stick with the fallback for this whole visit. That one never jumps at all.
+      </p>
+
+      <p>
+        It's a bit like a restaurant where your usual dish is running late. The kitchen can make you wait at an empty table, or bring you something similar to start with and swap it when the real thing is ready, or simply say, "Have the similar dish tonight, and we'll have yours ready next time." The jump itself can be softened, too. Newer CSS settings let an engineer nudge the fallback font's size and spacing so that it takes up almost exactly the same room as the web font. Then, when the swap happens, the letters change shape, but the lines stay where they are.
+      </p>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch09-font-loading"
+        aria-label="Interactive font loading timeline and subsetting explorer"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">Font Loading Timeline &amp; Subsetting</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Compare FOUT, FOIT, and <code>font-display</code> strategies across a 0 s to 4.5 s loading timeline, inspect <code>unicode-range</code> byte savings, and adjust variable font weight axes.
+        </figcaption>
+      </figure>
+
+      <h2>Making Font Files Smaller</h2>
+
+      <p>
+        The other half of the craft is making the font file smaller so it arrives sooner in the first place. A single font file can contain thousands of characters: Latin letters with every accent, Greek, Cyrillic, symbols, fractions, and arrows. An English page might need fewer than 200 of them.
+      </p>
+
+      <p>
+        So engineers split fonts by language. Say a font covering Latin, Cyrillic, and Greek weighs 240 kilobytes in total, with Latin taking 80, Cyrillic 90, and Greek 70. Split into three files, each one tagged with the range of characters it covers, the browser looks at the text on the page, sees only Latin letters, and fetches just the Latin file: 80 kilobytes instead of 240, a third of the size, and 160 kilobytes that never cross the network. If a Greek word appears later—say, a customer's name—the browser fetches the Greek file then and only then.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">80 KB vs. 240 KB</span>
+        <p>
+          Splitting a multi-script font with <code>unicode-range</code> lets an English page download just a third of the file—keeping 160 KB off the network until needed.
+        </p>
+      </blockquote>
+
+      <p>
+        This trick reaches its peak with languages that have very large character sets. A Japanese font can hold many thousands of characters, and the files are correspondingly heavy. When Google Fonts added Japanese in 2018, its engineers studied how often each character appeared across millions of Japanese web pages. They took the 3,000 most common characters and split them into 20 slices, and by most accounts broke the rarer characters into many more small slices.
+      </p>
+
+      <p>
+        A visitor's browser downloads only the slices that contain characters actually on the page. Google reported that Japanese visitors downloaded about 80% fewer bytes than they would if the whole font were sent. It's like a library that, instead of mailing you an entire encyclopedia, sends you only the volumes containing the entries you've looked up. And as you browse more pages, more volumes pile up on your shelf already cached, so later pages need even fewer deliveries.
+      </p>
+
+      <h2>Variable Fonts, System Fonts, and Privacy</h2>
+
+      <p>
+        There's one more modern idea worth knowing, called a variable font. Traditionally, a typeface comes as a family of separate files—regular, bold, light, italic—each one a full font of its own. A site using four weights might download four files of 45 kilobytes each, 180 in all.
+      </p>
+
+      <p>
+        A variable font packs the whole range into one file with a sort of dial inside it. For regular, you set the dial here. For bold, you turn it further. Anything in between is available, too. That one file might weigh, say, 95 kilobytes—85 kilobytes saved, and every weight in between thrown in for free.
+      </p>
+
+      <p>
+        Some teams go further still and decide that the fastest font is the one already sitting on the visitor's device. Phones and computers ship with carefully made system fonts designed for reading on screens. A page that asks for the device's own font downloads nothing at all, and its text appears the instant the words arrive. The trade is a little less personality for a lot less waiting.
+      </p>
+
+      <p>
+        There used to be one more argument for shared font services. If a thousand sites all used the same font from the same address, the thinking went, a visitor would download it once and then find it already waiting in their browser's cache on every other site. Around 2020, for privacy reasons, the major browsers began keeping a separate cache for each website so that one site couldn't learn where else you'd been by checking what you already had. That old advantage largely disappeared, and many teams now serve fonts from their own servers alongside the rest of the page.
+      </p>
+
+      <h2>Invisible Success</h2>
+
+      <p>
+        All these choices are small: a setting here, a split file there, a nudge to a fallback's spacing. But fonts are on every page and in front of every reader, so the small choices add up to a great deal of waiting—or not waiting—across the world. And there's something touching about how much care goes into it. Most readers will never know which font a site uses. They'll only know that the words appeared promptly, didn't jump about, and were pleasant to read. That's the front-end engineer's invisible success.
+      </p>
+
+      <p>
+        If letters are the most common things on a page, pictures are often the heaviest. On many sites, the photographs alone outweigh everything else put together—and for nearly 20 years, almost all of them were stored in a format designed back in the early 1990s.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="08-sixty-frames-per-second.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Sixty Frames Per Second</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="10-pictures-that-load-fast.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Pictures That Load Fast</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+
+  <!-- Phase 3: include the chapter's lab script when implemented
+  <script src="../scripts/labs/ch09-font-loading.js" defer></script>
+  -->
+</body>
+</html>

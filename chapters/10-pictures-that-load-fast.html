@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 10: Pictures That Load Fast — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Managing pixel dimensions, decoded memory budgets, modern WebP and AVIF encoding, responsive image candidates, and art-directed crops."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="10-pictures-that-load-fast">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 10 · Pictures That Load Fast</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 10</p>
+        <h1 class="chapter-title">Pictures That Load Fast</h1>
+        <p class="chapter-dek">
+          Managing pixel dimensions, decoded memory budgets, modern WebP and AVIF encoding, responsive image candidates, and art-directed crops.
+        </p>
+      </header>
+
+      <p>
+        On the 30th of September 2010, a Google engineer named Richard Rabbat published a short announcement on the company's developer blog. It introduced a new image format for the web called WebP. The idea behind it was clever recycling.
+      </p>
+
+      <p>
+        Earlier that year, Google had bought a company called On2 Technologies, which made video compression, and with it came a video format called VP8. A video is really a long sequence of still pictures. Most frames are stored as small differences from the frame before, but every so often a video needs a complete picture, compressed entirely on its own so that you can jump into the middle of a film and start watching. The techniques for squeezing those standalone frames are, in effect, techniques for squeezing photographs.
+      </p>
+
+      <h2>From Video Frames to WebP and AVIF</h2>
+
+      <p>
+        So the WebP team took the part of VP8 that compresses a single frame, wrapped it in a small file format, and called the result an image. To test it, they re-encoded about a million images gathered from across the web, mostly JPEG photos. On average, they reported, the WebP versions were about 39% smaller without a visible loss in quality. Thirty-nine percent might not sound dramatic, but images are often the heaviest thing on a page, and that saving would apply to billions of pictures downloaded billions of times a day.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">39%</span>
+        <p>
+          Across roughly a million re-encoded web images, WebP files averaged about 39% smaller than JPEG with no visible loss in quality.
+        </p>
+      </blockquote>
+
+      <p>
+        The format the web had been relying on was JPEG, named after the Joint Photographic Experts Group, the committee that created it in the early 1990s. JPEG is a marvel of its own, working by throwing away detail the eye won't miss. But compression research hadn't stood still for two decades, and video engineers in particular had learned many new tricks. Adoption was slow. A new image format is only useful when browsers can show it, and for years only some of them could. It was roughly 10 years before WebP worked in every major browser.
+      </p>
+
+      <p>
+        Then the trick was repeated. A group of companies including Google, Mozilla, Netflix, Amazon, and Microsoft had formed an alliance to build a royalty-free video format called AV1. Its standalone frame compression was even stronger. In February 2019, version one of a new image format built from it was published: it was called AVIF. Netflix, which had shared some of the first sample images, later tested it against JPEG and found it could often reach similar quality in a much smaller file. Chrome added support in August 2020, Firefox in October 2021, and Safari in 2022.
+      </p>
+
+      <h2>Sending a Picture at the Right Size</h2>
+
+      <p>
+        New formats are only one part of the picture, though, if you'll forgive the pun. The bigger savings usually come from something simpler: sending a picture at the right size. Let's walk through the numbers.
+      </p>
+
+      <p>
+        Say a photographer uploads a striking photo of a mountain lake to a travel site. Their camera produced an image 4,000 pixels wide and 3,000 tall. 4,000 × 3,000 is 12 million pixels. As a JPEG, say the file is about 3 megabytes.
+      </p>
+
+      <p>
+        Now a visitor opens the page on a phone. The photo is shown across the full width of the screen, which the browser treats as 360 units wide. That's the phone's layout width in what CSS calls pixels. But modern phone screens pack several real dots of light into each of those units to make text and photos crisp. On many phones, it's three dots per unit in each direction. So to look perfectly sharp, the photo needs 360 × 3, which is 1,080 real pixels across. Keeping the same shape, that's 810 tall.
+      </p>
+
+      <p>
+        1,080 × 810 is a little under 900,000 pixels. So the phone needs under 900,000 pixels, and the original has 12 million. That's nearly 14 times more picture than the screen can possibly show. The file size shrinks in roughly the same proportion: 3 megabytes divided by about 14 is around 220 kilobytes. Save that smaller version as WebP, with its rough 39% saving, and it's down to around 135 kilobytes. As AVIF, perhaps a little over 100. From 3 megabytes to around 100 kilobytes—the visitor sees the exact same sharp photo.
+      </p>
+
+      <h3>The Hidden Cost in Memory</h3>
+
+      <p>
+        There's a hidden cost the oversized version would have carried, too. Once an image arrives, the phone has to unpack it into raw pixels in memory—typically four bytes for each pixel, one for each of red, green, blue, and transparency. Twelve million pixels at four bytes each is 48 megabytes of memory for a single photo. The right-sized version needs about 3.5 megabytes. On a phone with lots of other apps open, that difference can decide whether the page feels nimble or sluggish.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">48 MB → 3.5 MB</span>
+        <p>
+          Unpacked into raw RGBA pixels, a 4,000 × 3,000 photo consumes 48 MB of RAM. Sizing it to 1,080 × 810 drops decoded memory to about 3.5 MB.
+        </p>
+      </blockquote>
+
+      <figure
+        class="lab-slot"
+        data-lab="ch10-image-funnel"
+        aria-label="Image resolution and decoded memory funnel diagram"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">Image Resolution &amp; Memory Funnel</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Trace the reduction from a 4,000 × 3,000 px original (3 MB JPEG, 48 MB RAM) down to a right-sized 1,080 × 810 px candidate (~135 KB WebP, ~100 KB AVIF, 3.5 MB RAM) and compare art-direction crops.
+        </figcaption>
+      </figure>
+
+      <h2>Offering the Browser a Menu</h2>
+
+      <p>
+        But here's the front-end engineer's puzzle. The same page is also opened on a big desktop monitor where the photo might be shown much larger, on a laptop with a sharp screen, and on a cheap tablet. One size can't suit them all.
+      </p>
+
+      <p>
+        The web's answer is to offer the browser a menu. In words, the image tag can say: "Here is this photo in four sizes—480 pixels wide, 1,080, 1,600, and 2,400—and here is how wide the photo will be shown: on small screens, the full width of the window; on large screens, about a third of it." The browser then does the arithmetic itself, because only the browser knows the actual screen. On our phone, it works out that it needs about 1,080 real pixels and picks the 1,080 version. On a laptop, say the photo is shown 600 units wide on a screen with two dots per unit: 600 × 2 is 1,200, so the browser picks the smallest size that's big enough, the 1,600 version.
+      </p>
+
+      <p>
+        It's like a café that bakes the same cake in four sizes. You don't have to say which size to send. You say how hungry the customer is, and the café knows its own cake tins.
+      </p>
+
+      <p>
+        The same trick works for formats. A page can offer the photo first as AVIF, then as WebP, and finally as an ordinary JPEG. The browser goes down the list and takes the first one it understands. Newer browsers get the smallest file, older ones still get a picture, and nobody gets a broken image.
+      </p>
+
+      <h3>Art Direction and Vector Graphics</h3>
+
+      <p>
+        A menu like this can even change the picture itself, not just its size. On a wide desktop screen, the full mountain lake looks glorious with the peaks, the shore, and the sky. Squeezed onto a narrow phone, the same scene turns into a thin strip where the little boat in the middle is barely visible. So a page can offer a tighter crop for small screens centered on the boat, and the wide view for large ones. Designers call that art direction.
+      </p>
+
+      <p>
+        Few teams make all these versions by hand. More often, the original photo is handed to an image service that produces each size and format the first time a browser asks for it, then keeps a copy ready for the next visitor. The photographer uploads one file; the service quietly turns it into dozens.
+      </p>
+
+      <p>
+        And some pictures shouldn't be photographs at all. Logos, icons, and simple illustrations are usually better stored as vector images in a format called SVG, which describes shapes rather than pixels: draw a circle here, this wide, in this color. A file like that is often only a few kilobytes, and because it's a recipe rather than a grid of dots, it stays perfectly sharp at any size on any screen.
+      </p>
+
+      <h2>When to Load—and Saving Space</h2>
+
+      <p>
+        Then there's the question of when to load it all. A long article might contain 20 photos, and a visitor who reads only the first few paragraphs will never scroll down to most of them. Loading all 20 right away wastes their data and competes with the things they do need.
+      </p>
+
+      <p>
+        For years, engineers wrote their own scripts to delay those images. Then in 2019, Chrome built the idea straight into the browser: you add a single word to an image—<code>lazy</code>—and the browser holds off on fetching it until the reader scrolls near it. Firefox and Safari followed. Rather than waiting until the image is actually on screen, which would leave the reader looking at a blank space, the browser starts fetching while the image is still some way below. In 2020, Chrome tuned that distance to about 1,250 pixels on fast connections, and twice that on slower ones where the image needs a longer head start.
+      </p>
+
+      <p>
+        There's an important exception. The big photo at the very top of a page—the first thing a visitor sees—should never be lazy loaded. It's needed immediately, and delaying it only makes the page feel slower. Good engineers mark it as urgent instead.
+      </p>
+
+      <p>
+        One last craft detail ties back to the jumping text of the last chapter. If a page doesn't tell the browser how big an image will be, the browser leaves no room for it. When the image finally arrives, it pushes everything below it downward, and you lose your place in the article. The fix is simple: tell the browser the image's width and height—or just its shape, four wide by three tall—before it arrives. The browser saves exactly the right space, perhaps filled with a soft color or a blurry preview, and the photo slides neatly into its waiting frame.
+      </p>
+
+      <p>
+        Put together, these habits make a big difference: the right format, at the right size, at the right time, in a space that was saved for it. A page heavy with photographs can feel as light as a page of text.
+      </p>
+
+      <p>
+        So far, our pages have mostly been things to look at. But some of the most important screens on the web are the ones where you type a delivery address, a tax return, a job application, a password. And getting those right is one of the oldest, quietest, and most valuable crafts in front-end engineering.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="09-letters-on-screen.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Letters on Screen</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="11-forms-people-can-finish.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Forms People Can Finish</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+
+  <!-- Phase 3: include the chapter's lab script when implemented
+  <script src="../scripts/labs/ch10-image-funnel.js" defer></script>
+  -->
+</body>
+</html>
