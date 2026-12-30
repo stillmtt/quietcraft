@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 06: Where Does the Truth Live? — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Unidirectional data flow, pure reducers, and immutable action logs that turn elusive interface bugs into deterministic, replayable timelines."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="06-where-does-the-truth-live">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 06 · Where Does the Truth Live?</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 06</p>
+        <h1 class="chapter-title">Where Does the Truth Live?</h1>
+        <p class="chapter-dek">
+          Unidirectional data flow, pure reducers, and immutable action logs that turn elusive
+          interface bugs into deterministic, replayable timelines.
+        </p>
+      </header>
+
+      <p>
+        In the early summer of 2015, a young developer named Dan Abramov was preparing a talk for
+        React Europe, a conference to be held in Paris that July. He wanted to show off something
+        he had been tinkering with: live editing, where you change the code of a running app and
+        see the result instantly without losing your place—and, if he could manage it, something
+        more ambitious: time travel.
+      </p>
+
+      <p>
+        To make the demo work, he needed a particular way of organizing the information inside an
+        app, so he built one. The first versions of it were published around the start of June
+        2015, and it was called Redux. Abramov soon brought in another developer, Andrew Clark,
+        who had written a similar library of his own, and the two shaped it together. Within a
+        year or so, Redux had become one of the most widely used tools in frontend engineering.
+        The time travel was what made people gasp, but Redux spread because it offered a clear
+        answer to the question we left hanging at the end of the last chapter: where the truth
+        lives.
+      </p>
+
+      <h2>The Problem of State</h2>
+
+      <p>
+        Let us go back to the shop. The basket icon in the header says 3 items, the sidebar
+        summary says 3 items too, and a product card at the bottom of the page has just had its
+        "Add to basket" button pressed. Engineers have a word for all the facts an application is
+        holding at any moment: they call it <em>state</em>. How many items are in the basket?
+        Whether you are logged in, which tab is open, what you have typed into the search box so
+        far.
+      </p>
+
+      <p>
+        Frameworks like React draw the screen from the state, so that when the state changes, the
+        screen follows. That is the drawing half of the problem. The harder half is the state
+        itself: where it is kept, who is allowed to change it, and how everybody hears about the
+        change.
+      </p>
+
+      <p>
+        The naive approach is to let each part of the page keep its own copy. The header remembers
+        three, and the sidebar remembers three. The product card adds an item and tells the header
+        four, but it forgets to tell the sidebar—or tells it a moment later, or tells it twice.
+        Now the header says four and the sidebar says five, and the customer quite reasonably
+        stops trusting either of them.
+      </p>
+
+      <h2>The Kitchen Wall Calendar</h2>
+
+      <p>
+        Here is the everyday version. Picture a busy household with two parents, three children,
+        and one shared week: football practice, a dentist appointment, a birthday party, a school
+        play. If everyone keeps their own diary, things go wrong in exactly the way you would
+        expect. One parent writes the dentist down for Tuesday; the other has it for Wednesday.
+        Somebody's football gets double-booked with the school play. Every conversation starts
+        with, "But I thought you said..."
+      </p>
+
+      <p>
+        So sensible households keep one calendar. It hangs on the kitchen wall, and it is the
+        single place where the week is written down. If you want to know what is happening, you
+        look at the calendar. If you want to change what is happening, you change the calendar.
+        Every other note in the house is just a copy of it.
+      </p>
+
+      <h3>Three Rules for Predictable State</h3>
+
+      <p>
+        That is the first rule of Redux and its most important idea: a <em>single source of
+        truth</em>. All the shared state of the application lives in one place called the
+        <code>store</code>. The header does not keep its own number, and neither does the sidebar.
+        Both read the number from the store, and when the store changes, both are told.
+      </p>
+
+      <p>
+        Redux added two more rules, and they are what make it unusual. The second rule is that
+        nobody scribbles directly on the calendar. If a child wants to add a party, they do not
+        grab the pen. They write the request on a slip of paper and put it in a tray by the
+        fridge: "Party, Saturday at 2 PM." In Redux, those slips are called <em>actions</em>. An
+        action is a small, plain description of something that happened: item added to basket,
+        teapot $24; item removed; discount code applied. An action only describes. On its own, it
+        changes nothing.
+      </p>
+
+      <p>
+        The third rule is about who handles the slips. In the household, picture one calm parent
+        who goes through the tray slip by slip and updates the calendar according to the family's
+        rules: a party cannot overlap with a dentist appointment; a school play beats football. In
+        Redux, that calm parent is a function called a <em>reducer</em>. It takes two things—the
+        state as it is now, and one action—and it returns the new state.
+      </p>
+
+      <p>
+        And it follows a strict discipline: it never alters the old state in place. It writes out
+        a fresh copy with the change applied, like copying out a clean new page of the calendar
+        instead of crossing things out on the old one. That habit has a quiet benefit. Because an
+        old page is never altered, checking whether anything changed is as quick as asking whether
+        you are holding the same sheet of paper as before. Nobody has to read the whole calendar
+        line by line to find out.
+      </p>
+
+      <h2>Walking the Slips Through</h2>
+
+      <p>
+        Let us run some slips through it. Say the basket starts with 3 items worth $54 in total.
+        Now the first action arrives: add a teapot, $24. The reducer takes 3 items and $54 and
+        produces a new state of 4 items and $78. Next comes a mug, $9: 5 items, $87.
+      </p>
+
+      <p>
+        Then the shopper changes their mind and removes the teapot: back to 4 items, and $87 minus
+        $24 is $63. Finally, they apply a 10% discount code: 4 items, and $63 less $6.30 is
+        $56.70. After each step, the store announces that something changed. The header reads 4,
+        and the sidebar reads 4. They cannot disagree, because neither has a copy to get out of
+        date.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">$54 → $78 → $87 → $63 → $56.70</span>
+        <p>
+          Starting from 3 items ($54), four plain actions produce a deterministic chain of states.
+          With the double-discount bug, the final step slips to $51.03 instead of $56.70.
+        </p>
+      </blockquote>
+
+      <figure class="lab-slot" data-lab="ch06-redux-timetravel"></figure>
+
+      <h2>Time Travel and Replayable Bugs</h2>
+
+      <p>
+        Now look at what we have left over: a starting state and a neat list of four slips in
+        order. And because the reducer is so strict—always producing the same new state from the
+        same old state and the same action—that list is a complete history. If you want to know
+        what the basket looked like after the second step, you do not need to have saved it. You
+        take the starting state and replay the first two slips: 3 items and $54, then 4 and $78,
+        then 5 and $87.
+      </p>
+
+      <p>
+        There it is. That is the time travel Abramov showed in Paris. He could step backward and
+        forward through the list of actions, and the app on the screen would rewind and
+        fast-forward to match step by step, like scrubbing through a timeline of everything the
+        user had done.
+      </p>
+
+      <p>
+        And then came the part that really made people sit up. Say there is a bug: the discount is
+        accidentally being applied twice, so instead of $56.70, the basket shows $51.03. The usual
+        way to fix that is miserable: change the code, reload the page, add the teapot again, add
+        the mug, remove the teapot, type in the code, and check—then do it all again for the
+        next attempt.
+      </p>
+
+      <p>
+        With Redux and live editing, you fix the reducer while the app is running. The tool then
+        takes the same four slips, still sitting in the list, and replays them through the
+        corrected reducer. The total on the screen changes from $51.03 to $56.70 without you
+        clicking anything at all. The bug is fixed against the exact sequence of events that
+        revealed it.
+      </p>
+
+      <p>
+        Those ideas grew into a set of tools called Redux DevTools, most often used as a browser
+        add-on. Many engineers keep it open beside the app they are building, watching the slips
+        arrive one at a time, each one shown with the state just before it and the state just
+        after. When something looks wrong on the screen, they can scroll back through the list and
+        find the exact slip where the numbers first went astray. It is a little like a household
+        that kept every slip: if the calendar ever looks wrong, you can start again from Monday's
+        blank page, read the slips back in order, and see exactly which one caused the clash.
+      </p>
+
+      <h2>Lineage, Ceremony, and What Stuck</h2>
+
+      <p>
+        Redux drew openly on earlier ideas. Facebook had already described an architecture called
+        Flux, built around actions flowing in one direction, and a small, elegant language called
+        Elm—designed for building web interfaces—had shown how cleanly an app could be built from
+        a state, a set of messages, and an update function. Abramov combined those ideas into
+        something small enough for anyone to read in an afternoon.
+      </p>
+
+      <p>
+        Of course, every rule has a cost. Writing a slip for every tiny change felt heavy to many
+        developers. For a small app, all that ceremony could feel like keeping a formal ledger to
+        track who ate the last biscuit. Over time, engineers learned to be more selective about
+        what went in the store. Whether a drop-down menu is open, for instance, matters only to
+        that menu; it can stay inside the component. Data fetched from a server came to be handled
+        in many teams by tools built specially for keeping copies of server data fresh. The big
+        shared store was kept for the things that truly were shared.
+      </p>
+
+      <p>
+        But the core lesson stuck. Whatever tools a team chose, decide where each fact lives and
+        give it one home. Let everything else read from that home, and let changes arrive as
+        clear, named events, so you can always ask what happened and in what order.
+      </p>
+
+      <p>
+        There is a quieter idea hiding in all of this, too. Redux describes the state at each
+        moment, but it does not say anything about which changes make sense when. Nothing in our
+        basket stops someone from applying a discount code twice, or pressing "Pay" while a
+        payment is already being sent. For that, you need to think about something else: not just
+        what the facts are, but what mood the interface is in. And one of the best tools for that
+        came, surprisingly, from the cockpit of a fighter jet.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="05-building-with-pieces.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Building with Pieces</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="07-machines-with-moods.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Machines with Moods</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>
