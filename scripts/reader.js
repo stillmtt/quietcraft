@@ -386,11 +386,30 @@
     });
 
     /* Overall book progress readout */
+    var validSlugs = null;
+    if (chaptersCache && chaptersCache.length) {
+      validSlugs = new Set(
+        chaptersCache.map(function (item) {
+          return item.slug;
+        })
+      );
+    } else if (cards.length) {
+      validSlugs = new Set(
+        Array.from(cards).map(function (card) {
+          return card.getAttribute("data-chapter-card");
+        })
+      );
+    }
+
     var total =
-      (chaptersCache && chaptersCache.length) ||
-      cards.length ||
-      TOTAL_CHAPTERS_FALLBACK;
-    var readCount = Math.min(readSet.size, total);
+      (validSlugs && validSlugs.size) || TOTAL_CHAPTERS_FALLBACK;
+    var readCount = 0;
+    readSet.forEach(function (slug) {
+      if (!validSlugs || validSlugs.has(slug)) {
+        readCount += 1;
+      }
+    });
+    readCount = Math.min(readCount, total);
     var ratio = total > 0 ? readCount / total : 0;
     var percent = Math.round(ratio * 100);
 

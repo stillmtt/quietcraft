@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Replace Chapter XX and Title for each chapter page -->
+  <title>Chapter XX: Chapter Title — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Brief one-sentence chapter summary matching data/chapters.json."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<!-- Set data-chapter to the exact slug from data/chapters.json -->
+<body data-chapter="XX-chapter-slug">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter XX · Chapter Title</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter XX</p>
+        <h1 class="chapter-title">Chapter Title</h1>
+        <p class="chapter-dek">
+          A concise chapter summary that sets context before the long-form prose begins.
+        </p>
+      </header>
+
+      <p>
+        Opening paragraph establishing the core engineering problem, historical context,
+        or human constraint behind the chapter's subject. Keep paragraphs focused at three
+        to five sentences for calm, sustained reading across desktop and mobile screens.
+      </p>
+
+      <h2>Primary Section Heading</h2>
+
+      <p>
+        Body prose developing the technical argument, worked calculations, and concrete
+        examples without omitting nuance. Inline technical identifiers such as
+        <code>flex-basis</code> or <code>requestAnimationFrame</code> use system monospace styling.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">16.67 ms</span>
+        <p>
+          Use pull-quotes to surface anchor numbers, ratios, or enduring engineering
+          principles that deserve visual breathing room.
+        </p>
+      </blockquote>
+
+      <h3>Subsection Heading</h3>
+
+      <p>
+        Further explanation stepping into implementation mechanics, edge cases, and
+        browser behavior. Follow each conceptual build-up with its dedicated technical
+        diagram or interactive lab container.
+      </p>
+
+      <!--
+        Interactive Lab / Technical SVG Placeholder
+        Set data-lab to the exact lab ID from data/chapters.json.
+        Phase 3 scripts mount inline SVGs and interactive controls inside [data-lab-mount].
+      -->
+      <figure
+        class="lab-slot"
+        data-lab="chXX-lab-id"
+        aria-label="Interactive technical diagram"
+      >
+        <div class="lab-header">
+          <h3 class="lab-title">Interactive Technical Diagram Title</h3>
+          <span class="lab-tag">Interactive Lab</span>
+        </div>
+        <div class="lab-stage" data-lab-mount>
+          <p class="lab-readout-label">
+            Technical SVG diagram and interactive controls mount here.
+          </p>
+        </div>
+        <figcaption>
+          Caption summarizing what the diagram illustrates and which parameters can be explored.
+        </figcaption>
+      </figure>
+
+      <h2>Closing Section Heading</h2>
+
+      <p>
+        Concluding paragraphs tying the chapter's mechanics back to the broader craft of
+        building accessible, durable, and legible interfaces on the web.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <!-- Omit the prev link on 00-introduction.html; omit the next link on 16-a-shared-language.html -->
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="00-introduction.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Previous Chapter Title</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="02-types-before-runtime.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Next Chapter Title</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+
+  <!-- Phase 3: include the chapter's lab script when implemented
+  <script src="../scripts/labs/chXX-lab-id.js" defer></script>
+  -->
+</body>
+</html>

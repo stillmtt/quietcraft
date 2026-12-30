@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Quiet Craft — Interactive Frontend Engineering Textbook</title>
+  <meta
+    name="description"
+    content="A calm, zero-dependency interactive textbook on frontend engineering spanning an Introduction and 16 chapters."
+  >
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/labs.css">
+  <script src="scripts/reader.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to table of contents</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="index.html" aria-current="page">The Quiet Craft</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Contents</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <section class="book-hero" aria-labelledby="book-title">
+      <p class="chapter-kicker">Interactive Frontend Engineering Textbook</p>
+      <h1 id="book-title" class="book-title">The Quiet Craft</h1>
+      <p class="book-subtitle">
+        Seventeen long-form chapters paired with inline technical diagrams and
+        interactive browser labs—examining the layout math, state models, rendering
+        budgets, and shared vocabulary behind resilient interfaces.
+      </p>
+
+      <div class="book-progress-panel" aria-label="Reading progress">
+        <div class="book-progress-header">
+          <span data-book-progress-text>0 of 17 chapters read</span>
+          <span data-book-progress-percent>0%</span>
+        </div>
+        <div class="book-progress-track">
+          <span
+            class="book-progress-bar"
+            data-book-progress-bar
+            role="progressbar"
+            aria-label="Overall book reading progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          ></span>
+        </div>
+      </div>
+
+      <div class="book-start-row">
+        <a class="book-start-link" href="chapters/00-introduction.html">Begin with the Introduction</a>
+        <p class="keyboard-hint">
+          Inside chapters, press <kbd>←</kbd> or <kbd>→</kbd> to turn pages
+        </p>
+      </div>
+    </section>
+
+    <section class="wide" aria-labelledby="toc-heading">
+      <div class="toc-section-header">
+        <h2 id="toc-heading" class="toc-section-heading">Table of Contents · 17 Chapters</h2>
+      </div>
+
+      <ol class="toc-list">
+        <li>
+          <a class="toc-card" href="chapters/00-introduction.html" data-chapter-card="00-introduction">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">00</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Introduction</h3>
+            <p class="toc-card-summary">
+              An invitation to frontend engineering as a quiet, deliberate craft shaped by browser constraints, visual precision, and human-centered design.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/01-craft-behind-the-glass.html" data-chapter-card="01-craft-behind-the-glass">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">01</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">The Craft Behind the Glass</h3>
+            <p class="toc-card-summary">
+              How a single button quietly expands into 48 distinct interface states across interaction feedback, layouts, color themes, and writing directions.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/02-types-before-runtime.html" data-chapter-card="02-types-before-runtime">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">02</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Types Before Runtime</h3>
+            <p class="toc-card-summary">
+              How static type systems and TypeScript catch silent coercions and mismatched contracts during compilation before code ever reaches a user's browser.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/03-flexible-boxes.html" data-chapter-card="03-flexible-boxes">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">03</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Flexible Boxes</h3>
+            <p class="toc-card-summary">
+              One-dimensional space distribution with CSS Flexbox: resolving flex-basis, flex-grow, and flex-shrink across wide desktops and narrow viewports.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/04-two-dimensional-grids.html" data-chapter-card="04-two-dimensional-grids">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">04</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Two-Dimensional Grids</h3>
+            <p class="toc-card-summary">
+              Translating Swiss typographic grids into CSS Grid with explicit tracks, gutters, and responsive layout reflow powered by grid-template-areas.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/05-components-and-encapsulation.html" data-chapter-card="05-components-and-encapsulation">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">05</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Components and Encapsulation</h3>
+            <p class="toc-card-summary">
+              Structuring interfaces into isolated component trees and Shadow DOM boundaries to defeat style leakage and the compounding risk of duplicated code.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/06-predictable-state.html" data-chapter-card="06-predictable-state">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">06</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Predictable State</h3>
+            <p class="toc-card-summary">
+              Unidirectional data flow, pure reducers, and immutable action logs that turn elusive interface bugs into deterministic, replayable timelines.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/07-statecharts-over-flags.html" data-chapter-card="07-statecharts-over-flags">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">07</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Statecharts Over Flags</h3>
+            <p class="toc-card-summary">
+              Eliminating impossible interface states by replacing entangled boolean flags with explicit finite state machines and hierarchical statecharts.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/08-sixty-frames-per-second.html" data-chapter-card="08-sixty-frames-per-second">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">08</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Sixty Frames Per Second</h3>
+            <p class="toc-card-summary">
+              Inside the browser rendering pipeline: 16.67ms and 8.33ms frame budgets, requestAnimationFrame synchronization, and compositor-only transform and opacity motion.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/09-web-typography.html" data-chapter-card="09-web-typography">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">09</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Web Typography</h3>
+            <p class="toc-card-summary">
+              Balancing legibility and speed through WOFF2 compression, FOUT versus FOIT loading timelines, unicode-range subsetting, and variable font axes.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/10-responsive-images.html" data-chapter-card="10-responsive-images">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">10</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Responsive Images</h3>
+            <p class="toc-card-summary">
+              Managing pixel dimensions, decoded memory budgets, modern WebP and AVIF encoding, responsive image candidates, and art-directed crops.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/11-forms-and-validation.html" data-chapter-card="11-forms-and-validation">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">11</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Forms and Validation</h3>
+            <p class="toc-card-summary">
+              Crafting calm, accessible input flows with explicit labels, polite on-blur validation timing, and clear recovery paths for human error.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/12-global-interfaces.html" data-chapter-card="12-global-interfaces">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">12</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Global Interfaces</h3>
+            <p class="toc-card-summary">
+              Building for a multilingual web using CSS logical properties, LTR-to-RTL layout mirroring, non-mirrored media conventions, and locale-aware pluralization.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/13-bundlers-and-code-splitting.html" data-chapter-card="13-bundlers-and-code-splitting">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">13</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Bundlers and Code Splitting</h3>
+            <p class="toc-card-summary">
+              How module graphs, tree-shaking, route-level code splitting, and content-hashed chunks trim initial transfers and protect long-term caches.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/14-testing-the-interface.html" data-chapter-card="14-testing-the-interface">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">14</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Testing the Interface</h3>
+            <p class="toc-card-summary">
+              Allocating time across unit, integration, and end-to-end test layers while understanding how small per-test flakiness compounds across a suite.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/15-measuring-performance.html" data-chapter-card="15-measuring-performance">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">15</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">Measuring Performance</h3>
+            <p class="toc-card-summary">
+              Diagnosing real bottlenecks with network waterfalls, preload hints, and main-thread flame charts to eliminate long tasks and stalled renders.
+            </p>
+          </a>
+        </li>
+
+        <li>
+          <a class="toc-card" href="chapters/16-a-shared-language.html" data-chapter-card="16-a-shared-language">
+            <div class="toc-card-meta">
+              <span class="toc-card-num">16</span>
+              <span class="read-badge" data-read-badge hidden>Read</span>
+            </div>
+            <h3 class="toc-card-title">A Shared Language</h3>
+            <p class="toc-card-summary">
+              Layering primitive and semantic design tokens to give designers and engineers one coherent, themeable vocabulary across an entire interface.
+            </p>
+          </a>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Built with plain HTML5, CSS3 logical properties, and vanilla JavaScript.</p>
+  </footer>
+</body>
+</html>

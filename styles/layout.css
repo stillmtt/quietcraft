@@ -251,14 +251,16 @@ body {
 }
 
 /* Article flow inside prose or direct child */
-.chapter-article {
+.chapter-article,
+.chapter-prose {
   grid-column: full;
   display: grid;
   grid-template-columns: subgrid;
 }
 
 @supports not (grid-template-columns: subgrid) {
-  .chapter-article {
+  .chapter-article,
+  .chapter-prose {
     display: grid;
     grid-template-columns:
       [full-start] minmax(var(--space-4), 1fr)
@@ -270,17 +272,21 @@ body {
   }
 }
 
-.chapter-article > * {
+.chapter-article > *,
+.chapter-prose > * {
   grid-column: prose;
   min-inline-size: 0;
 }
 
 .chapter-article > .wide,
-.chapter-article > .lab-slot {
+.chapter-article > .lab-slot,
+.chapter-prose > .wide,
+.chapter-prose > .lab-slot {
   grid-column: wide;
 }
 
-.chapter-article > .full {
+.chapter-article > .full,
+.chapter-prose > .full {
   grid-column: full;
 }
 
@@ -303,7 +309,8 @@ body {
   color: var(--color-accent);
 }
 
-.chapter-title {
+.chapter-title,
+.chapter-prose h1 {
   margin-block: 0 var(--space-4);
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
@@ -320,7 +327,8 @@ body {
   color: var(--color-text-muted);
 }
 
-.chapter-article h2 {
+.chapter-article h2,
+.chapter-prose h2 {
   margin-block-start: var(--space-12);
   margin-block-end: var(--space-4);
   font-family: var(--font-heading);
@@ -332,7 +340,8 @@ body {
   scroll-margin-block-start: calc(var(--header-block-size) + var(--space-6));
 }
 
-.chapter-article h3 {
+.chapter-article h3,
+.chapter-prose h3 {
   margin-block-start: var(--space-8);
   margin-block-end: var(--space-3);
   font-family: var(--font-heading);
@@ -343,35 +352,42 @@ body {
   scroll-margin-block-start: calc(var(--header-block-size) + var(--space-6));
 }
 
-.chapter-article p {
+.chapter-article p,
+.chapter-prose p {
   margin-block-start: 0;
   margin-block-end: var(--space-5);
 }
 
 .chapter-article ul,
-.chapter-article ol {
+.chapter-article ol,
+.chapter-prose ul,
+.chapter-prose ol {
   margin-block-start: 0;
   margin-block-end: var(--space-5);
   padding-inline-start: var(--space-6);
 }
 
-.chapter-article li {
+.chapter-article li,
+.chapter-prose li {
   margin-block-end: var(--space-2);
 }
 
-.chapter-article a {
+.chapter-article a,
+.chapter-prose a {
   color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
 }
 
-.chapter-article a:hover {
+.chapter-article a:hover,
+.chapter-prose a:hover {
   color: var(--color-accent-hover);
 }
 
 /* Pull-quotes and callouts */
 .chapter-article blockquote,
+.chapter-prose blockquote,
 .pull-quote {
   margin-block: var(--space-8);
   margin-inline: 0;
@@ -386,6 +402,7 @@ body {
 }
 
 .chapter-article blockquote p:last-child,
+.chapter-prose blockquote p:last-child,
 .pull-quote p:last-child {
   margin-block-end: 0;
 }
@@ -502,6 +519,54 @@ hr {
 
 [dir="rtl"] .book-progress-bar {
   transform-origin: 100% 50%;
+}
+
+.book-start-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+  font-family: var(--font-ui);
+}
+
+.book-start-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.book-start-link:hover {
+  background-color: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+.toc-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+  font-family: var(--font-ui);
+}
+
+.toc-section-heading {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .toc-list {
@@ -702,7 +767,8 @@ hr {
    ========================================================================== */
 @media (max-width: 48rem) {
   .reading-shell,
-  .chapter-article {
+  .chapter-article,
+  .chapter-prose {
     grid-template-columns:
       [full-start] var(--space-4)
       [wide-start prose-start] minmax(0, 1fr)
@@ -753,7 +819,8 @@ hr {
   }
 
   .toc-card:hover,
-  .chapter-nav-link:hover {
+  .chapter-nav-link:hover,
+  .book-start-link:hover {
     transform: none;
   }
 }
