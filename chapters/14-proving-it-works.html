@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 14: Proving It Works — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="Allocating time across unit, integration, and end-to-end test layers while understanding how small per-test flakiness compounds across a suite."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="14-proving-it-works">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 14 · Proving It Works</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 14</p>
+        <h1 class="chapter-title">Proving It Works</h1>
+        <p class="chapter-dek">
+          Allocating time across unit, integration, and end-to-end test layers while understanding how small per-test flakiness compounds across a suite.
+        </p>
+      </header>
+
+      <p>
+        In 2004, in the Chicago office of a software consultancy called ThoughtWorks, a developer named Jason Huggins had a tedious job on his hands. The company had an internal web application for recording staff time and expenses, and every change to it had to be checked. Log in, fill in a timesheet, add a taxi fare, submit, check the totals—then do it all again after the next change, and the one after that.
+      </p>
+
+      <p>
+        So Huggins, with colleagues including Paul Gross and Jie-Tina Wang, wrote a small program to do the clicking for him. It ran inside the browser itself and drove the page like an invisible user, filling boxes and pressing buttons, then checking that the right things appeared. They called it, plainly enough, the JavaScript TestRunner. It soon needed a better name. A big commercial testing company of the day was called Mercury, and as the story goes, someone pointed out that selenium supplements were said to help with mercury poisoning. The joke stuck: the tool became Selenium, and it was released as open source that same year.
+      </p>
+
+      <p>
+        Selenium grew in stages. Other engineers found ways to drive it from outside the browser, from programs written in almost any language. Later, an engineer named Simon Stewart built a separate tool called WebDriver, which controlled each browser directly rather than through JavaScript, and the two projects eventually merged. In June 2018, WebDriver became an official web standard, which means browser makers themselves now build in the controls that let test programs drive them. That is the story of how browsers learned to be tested by robots.
+      </p>
+
+      <h2>The Testing Pyramid</h2>
+
+      <p>
+        Now let us look at how a frontend team decides what to test and how. Start with an everyday picture. Say you run a bakery: you can check things at three levels. You can taste each ingredient as it arrives—is the flour fresh, is the butter sweet? That is quick and cheap, and you can do it many times a day. You can check that the ingredients work together—does this batch of dough rise properly? That takes longer.
+      </p>
+
+      <p>
+        And you can do the full check: bake a whole cake, decorate it, box it, carry it across town, and see whether it arrives looking right and tasting good. That is the most realistic test of all. It is also slow, expensive, and a nuisance to repeat. A sensible baker does a lot of the first kind, a fair amount of the second, and a little of the third.
+      </p>
+
+      <p>
+        Software teams came to draw this as a pyramid. A writer on software teams named Mike Cohn described it in his 2009 book <em>Succeeding with Agile</em>, having first sketched it some years earlier. Martin Fowler, who popularized the picture further, noted that Jason Huggins of Selenium had arrived at much the same idea independently.
+      </p>
+
+      <h3>Three Layers of Confidence</h3>
+
+      <p>
+        At the wide base of the pyramid are unit tests. Each one checks one small piece of code on its own: does the function that formats prices turn <code>4.5</code> into <code>$4.50</code>? Does the plural helper choose the right Polish word for <code>22</code>? These run in a few thousandths of a second each.
+      </p>
+
+      <p>
+        In the middle are integration tests, which check that pieces work together: does the product card, given this price, actually show the sale badge? Does the login form move to its error state when the server says no? At the narrow top are end-to-end tests—the whole cake. A real browser driven by a robot loads the real site, searches for a teapot, adds it to the basket, goes through checkout, and confirms an order appears. These are the closest thing to a real customer. They are also the slowest and the most fragile.
+      </p>
+
+      <h3>Worked Example: Why the Shape Matters</h3>
+
+      <p>
+        Let us put numbers on why the shape matters. Say a team has 500 unit tests at about five thousandths of a second each—that is 2.5 seconds in total. They have 80 integration tests at about half a second each—40 seconds. And they have 15 end-to-end tests, each taking around 20 seconds as the browser loads pages and waits for servers—that is 300 seconds, five whole minutes.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">500 · 80 · 15 = 342.5 s</span>
+        <p>
+          500 unit tests finish in 2.5 seconds, 80 integration tests in 40 seconds, and just 15 end-to-end tests take 300 seconds—nearly nine tenths of the entire suite's runtime.
+        </p>
+      </blockquote>
+
+      <p>
+        Add it up and the full suite takes a little under 6 minutes. And notice where the time goes: 15 tests, a tiny fraction of the 600 or so in total, take almost nine tenths of the time. Turn the pyramid upside down with hundreds of end-to-end tests and only a few small ones, and the suite could take hours. Developers would stop running it, and a test nobody runs protects nobody.
+      </p>
+
+      <p>
+        That is the first lesson: test as much as you can at the cheap levels, and keep the expensive full checks for the journeys that matter most—signing in, paying, the things that would cost the business dearly if they broke. The slow tests can also be shared out. In 2008, an engineer named Philippe Hanrigou created Selenium Grid, which spreads a suite across many machines at once. Our 5 minutes of end-to-end tests divided between 10 machines finish in about 30 seconds. Teams today run their whole suite automatically on every proposed change before it is allowed to join the main code, so a broken checkout is caught within minutes of being written rather than days after it ships.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch14-testing-pyramid"></figure>
+
+      <h2>The Flaky Test Problem</h2>
+
+      <p>
+        The second lesson is about something every frontend team eventually meets: the flaky test. A flaky test is one that sometimes passes and sometimes fails with no change to the code at all. Run it 10 times and it might pass nine. In 2016, an engineer at Google named John Micco wrote about how common this was across the company's vast collection of tests. About 1.5% of all test runs, he reported, gave a flaky result. Almost 16% of tests showed some degree of flakiness. And of all the times a test flipped from passing to failing, about 84% involved a flaky test rather than a real new bug.
+      </p>
+
+      <p>
+        Let us see why even a small amount of flakiness is so corrosive. Say a suite has 200 end-to-end tests, and each one is quite reliable, passing 99 times out of 100 when nothing is wrong. The chance that all 200 pass on a given run is 99 hundredths multiplied by itself 200 times—which comes out at about 13%. Roughly seven runs in eight, the suite reports a failure even when the code is perfectly fine.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">0.99<sup>200</sup> ≈ 13%</span>
+        <p>
+          With 200 tests that each pass 99% of the time, roughly seven runs in eight report a false failure. Soon teams stop trusting red builds.
+        </p>
+      </blockquote>
+
+      <p>
+        Very soon the team stops believing it. Someone sees a red result, shrugs, and presses rerun. And on the day a real bug does appear, the warning is waved through along with all the false ones. It is the story of the boy who cried wolf, told by a computer.
+      </p>
+
+      <h3>Eliminating Guesswork About Timing</h3>
+
+      <p>
+        Most flakiness in frontend tests comes from timing. A test clicks a button before the page has finished loading it, or checks for a message a moment before the server's answer arrives. On a fast machine it passes; on a busy one it fails. The cure is to stop guessing at time. Instead of telling the robot, "Wait 2 seconds and then click," you tell it, "Wait until the button is actually there and ready, then click." Instead of "Check the message now," you say, "Keep checking until the message appears, or give up after a sensible limit."
+      </p>
+
+      <p>
+        That idea was at the heart of a newer generation of tools. A developer named Brian Mann began work on one in June 2014 and released it as a public beta in October 2017 under the name Cypress. Tools like it run alongside the page, wait automatically for things to appear, and can show you snapshots of each step so that when a test does fail, you can see exactly what the screen looked like at that moment.
+      </p>
+
+      <h2>Visual Regression and Automated Accessibility</h2>
+
+      <p>
+        There is one more kind of test that is especially close to a frontend engineer's heart: it checks how things look. All the tests so far check behavior—did the order go through, did the message appear? Yet a test can pass while the page looks completely wrong. The button might be there and clickable, but pushed off the edge of the screen, or drawn as white text on a white background.
+      </p>
+
+      <p>
+        Visual regression tests take a screenshot of each important screen and compare it pixel by pixel with an approved picture from before. Say a screenshot is 1,280 pixels wide and 800 tall: that is 1,024,000 pixels, and the tool compares every one. Tiny differences, like slightly different smoothing on the edges of letters, are expected, so teams usually allow a small tolerance—say one tenth of 1%, or 1,024 pixels. If a careless change shifts a heading down by a few pixels, many thousands of pixels change at once, far beyond the tolerance. The test fails and shows a picture of the difference with the changed areas glowing in bright color. A person looks and either approves the new version as intended or catches the mistake before any customer does.
+      </p>
+
+      <p>
+        Some checks can even look out for people the team never meets. Automated accessibility tools scan each page for common problems: a button with no name a screen reader could announce, an image with no description, gray text too faint to read against its background, a form box with no label. They cannot catch everything a careful human tester would, but they catch the easy mistakes every single time, which is more than any person can promise.
+      </p>
+
+      <h2>Confidence Without Fear</h2>
+
+      <p>
+        Put together, these layers give a team something precious: confidence—the freedom to change things without fear, because if they break something, a robot will tell them within minutes. But tests can only tell you that something is wrong. They rarely tell you why. When a page is slow, or broken in one strange browser, or showing the wrong thing for one unlucky customer, someone has to go in and look. And for a long time, frontend engineers had almost nothing to look with.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="13-packing-for-the-trip.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Packing for the Trip</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="15-looking-inside.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Looking Inside</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>

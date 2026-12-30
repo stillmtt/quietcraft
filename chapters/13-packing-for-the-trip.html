@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 13: Packing for the Trip — The Quiet Craft</title>
+  <meta
+    name="description"
+    content="How module graphs, tree-shaking, route-level code splitting, and content-hashed chunks trim initial transfers and protect long-term caches."
+  >
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/layout.css">
+  <link rel="stylesheet" href="../styles/labs.css">
+  <script src="../scripts/reader.js"></script>
+</head>
+<body data-chapter="13-packing-for-the-trip">
+  <a class="skip-link" href="#main-content">Skip to chapter text</a>
+
+  <header class="reader-bar">
+    <div class="reader-bar-inner">
+      <div class="reader-brand">
+        <a class="reader-home-link" href="../index.html">Contents</a>
+        <span class="reader-divider" aria-hidden="true">/</span>
+        <span class="reader-chapter-title">Chapter 13 · Packing for the Trip</span>
+      </div>
+
+      <div class="reader-controls" aria-label="Reading preferences">
+        <div class="control-group" role="group" aria-label="Color theme">
+          <button type="button" class="control-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="control-btn" data-theme-choice="night" aria-pressed="false">Night</button>
+          <button type="button" class="control-btn" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Typeface">
+          <button type="button" class="control-btn" data-font-choice="serif" aria-pressed="true">Serif</button>
+          <button type="button" class="control-btn" data-font-choice="sans" aria-pressed="false">Sans</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Font size">
+          <button type="button" class="control-btn" data-action="font-decrease" aria-label="Decrease font size">A-</button>
+          <button type="button" class="control-btn" data-action="font-increase" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="reading-progress"
+      data-reading-progress-container
+      role="progressbar"
+      aria-label="Chapter reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <span class="reading-progress-fill" data-reading-progress></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="reading-shell">
+    <article class="chapter-prose">
+      <header class="chapter-header">
+        <p class="chapter-kicker">Chapter 13</p>
+        <h1 class="chapter-title">Packing for the Trip</h1>
+        <p class="chapter-dek">
+          How module graphs, tree-shaking, route-level code splitting, and content-hashed chunks trim initial transfers and protect long-term caches.
+        </p>
+      </header>
+
+      <p>
+        Around 2011, a computer science student in Germany named Tobias Koppers was working on his master's thesis. Part of the project was a web application, and he needed a tool to help build it. Even then, a modern web application was made of dozens or hundreds of small files, each holding a piece of the program: a file for the date picker, a file for the shopping basket, a file of small helpers for formatting prices. Each file pulled in others, which pulled in others again.
+      </p>
+
+      <p>
+        Shipping all those files to a browser one by one was slow, so tools had appeared that would gather them up and join them into a single file for the journey. Koppers found one such tool called <code>modules-webmake</code>, and it nearly did what he wanted, but it lacked one thing he had come to love while studying. Earlier he had used a Google tool for building web apps in Java, and it had a feature called code splitting. Instead of one enormous file, it could split an app into pieces and load each piece only when it was needed.
+      </p>
+
+      <p>
+        He suggested the feature to the maintainer of <code>modules-webmake</code>. It was not added. So, as he later told it, he made a prototype himself, more or less forking the project. That prototype became a tool of its own, and its first version was published in March 2012. He called it Webpack.
+      </p>
+
+      <p>
+        For a while, it was one student side project. Then Pete Hunt, an engineer working on Instagram's website, talked about it at a conference called OSCON, and frontend developers took notice. Within a few years, Webpack had become the standard way to build large web applications. Eventually, sponsorship from the companies and developers who relied on it let Koppers work on it full-time.
+      </p>
+
+      <h2>What a Bundler Actually Does</h2>
+
+      <p>
+        So let us look at what a tool like Webpack actually does. Engineers call it a bundler. The everyday version is packing for a long trip. You do not carry your belongings to the airport one at a time in a hundred separate trips. You pack them into a suitcase, leave behind what you will not need, roll things tightly to save space, and if you are sensible, pack a small bag for the flight with only what you will need first and check the rest.
+      </p>
+
+      <p>
+        A bundler does all of those things for code. It starts from a single file—the entry point, the front door of the application. It reads that file and notes every other file it asks for. Then it reads each of those and notes what they ask for, and so on, until it has a complete map of the whole program. Engineers call that map the dependency graph: each file is a point on the map, and each request for another file is a line between two points.
+      </p>
+
+      <h3>Packing, Minification, and Translation</h3>
+
+      <p>
+        Then the bundler packs. It joins the files together in an order that makes sense so that each piece arrives after the pieces it depends on. It squeezes the result, too. Programmers write code for humans to read, with long descriptive names, spaces, and comments. The browser does not need any of that, so a step called minification strips the spaces, drops the comments, and renames long variable names to single letters—the same program, in a much smaller file.
+      </p>
+
+      <p>
+        Along the way, the bundler can translate as well as pack. Remember the TypeScript labels from Chapter 2, the pencil guidelines that are rubbed out before the drawing is finished? This is usually where the rubbing out happens. The bundler strips the type labels and can rewrite newer JavaScript into an older style for browsers that have not caught up.
+      </p>
+
+      <h3>Source Maps</h3>
+
+      <p>
+        All that squeezing creates a puzzle of its own. If something goes wrong on a visitor's phone, the error report points to a spot in the packed file—something like line 1, character 48,000, inside a function now called simply <code>e</code>. That is no help to anyone. So bundlers also write a separate map called a source map that links every spot in the packed file back to the original file, line, and name the programmer actually wrote. The developer tools read the map, and the error points to the right line in plain readable code.
+      </p>
+
+      <h2>Tree-Shaking: Leaving Dead Code Behind</h2>
+
+      <p>
+        Then comes the part that saves the most: leaving behind what you will not need. Modern applications lean heavily on libraries—collections of ready-made code written by other people, such as a library for handling dates, a library of small utilities, or a library for charts. These are often large because they are meant to cover every possible need. Yet your application might use only a few pieces of each, perhaps one date function out of hundreds.
+      </p>
+
+      <p>
+        The technique for dropping the unused pieces is called tree-shaking. The name, which goes back to the Lisp programming community in the 1990s, comes from a picture of the program as a tree of functions calling other functions. Grab the trunk, give it a good shake, and anything that is not connected falls to the ground like dead leaves. For JavaScript, tree-shaking became practical when the language gained a standard way of declaring which pieces of a file are used by which others, written in a form a tool can read without running anything. A developer named Rich Harris made the most of that in a bundler he created in 2015 called Rollup, and tree-shaking spread from there to Webpack and the rest.
+      </p>
+
+      <h2>Worked Example: Trimming a Two-Megabyte Bundle</h2>
+
+      <p>
+        Now let us put all of this together with numbers. Say a shop's web application, all packed into a single bundle, weighs 2 megabytes—2,000 kilobytes of JavaScript—which every visitor must download before the page fully works. First, we shake the tree. Inside the bundle, there is a date library weighing 300 kilobytes, but the shop only uses about 30 kilobytes of it. There is also a utility library of 200 kilobytes, of which the shop uses about 50. Shaking drops 270 kilobytes from the first and 150 from the second—420 kilobytes gone. The bundle is now 1,580 kilobytes.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">2,000 KB → 1,580 KB</span>
+        <p>
+          Tree-shaking drops 270 KB from a 300 KB date library and 150 KB from a 200 KB utility library—420 KB of unused code removed before a single file is split.
+        </p>
+      </blockquote>
+
+      <p>
+        Next, we split it—the feature Koppers wanted in the first place. Most visitors do not need the whole application. Someone browsing the homepage does not need the checkout, and certainly not the staff-only admin pages. So we tell the bundler to cut the app into chunks along the lines of the shop's pages: a shared core needed everywhere of 480 kilobytes, the homepage at 150, search at 250, checkout at 200, the account pages at 180, and the admin pages at 320. Add those up and you get back to 1,580 kilobytes—the same code, just divided.
+      </p>
+
+      <p>
+        Now, a visitor who lands on the homepage downloads only the core and the home chunk: 480 + 150 = 630 kilobytes. That is less than a third of the original 2 megabytes. If they go on to search, the search chunk arrives then—another 250 kilobytes. And most shoppers will never download the admin chunk at all.
+      </p>
+
+      <blockquote class="pull-quote">
+        <span class="pull-quote-stat">630 KB vs. 200 KB</span>
+        <p>
+          Initial homepage load drops to 630 KB (less than a third of 2 MB). When checkout is patched later, returning visitors download only the 200 KB checkout chunk—a tenth of the old monolith.
+        </p>
+      </blockquote>
+
+      <h3>Content Hashing and Long-Term Caching</h3>
+
+      <p>
+        There is one more gift, and it comes on your second visit. Every chunk is given a filename that includes a fingerprint of its contents—a short code that changes whenever the code inside changes. The browser can then be told to keep each chunk for a very long time, because if anything inside it ever changes, it will arrive with a new name.
+      </p>
+
+      <p>
+        So next week, when the shop fixes a bug in the checkout, only the checkout chunk gets a new name. A returning visitor's browser already has the core, the homepage, and everything else. It downloads just the new 200 kilobytes of checkout—a tenth of the old 2-megabyte bundle. It is like a hotel that keeps your toiletries in the room between visits: when you come back, you only bring what is new.
+      </p>
+
+      <figure class="lab-slot" data-lab="ch13-bundle-splitter"></figure>
+
+      <h2>From Webpack to Vite and esbuild</h2>
+
+      <p>
+        Webpack made all of this possible, but it had a cost that grew with the size of projects. Every time a developer started working, the bundler had to walk the whole dependency graph and pack everything before showing a single page. On a large application, that could take a long while, and each small change meant some repacking before the developer could see the result.
+      </p>
+
+      <p>
+        In April 2020, Evan You, the creator of the Vue framework, released a tool called Vite. The name is the French word for quick, pronounced <em>veet</em>. Vite's insight was that by 2020, browsers themselves understood JavaScript's module system. They could read a file, see what it needed, and ask for those files one by one. So while a developer was working, Vite did not bundle the application at all: it served each file when the browser asked for it, doing a little quick translation on the way.
+      </p>
+
+      <p>
+        Starting work became almost instant because nothing had to be packed in advance. Change one file and only that file needs to be sent again. For the large libraries, which rarely change, Vite used another very fast tool called esbuild to prepack them once. And when it was time to ship the finished app to real visitors, Vite still produced a proper shaken, split, and fingerprinted bundle using Rollup under the hood. It is a little like the difference between packing a suitcase every time you want to check what is in your wardrobe and simply opening the wardrobe door. You still pack properly for the actual trip.
+      </p>
+
+      <h2>Why Bundlers Matter</h2>
+
+      <p>
+        Bundlers are rarely glamorous, and most users will never hear the word. Yet they are the reason a large application written as thousands of carefully separated files by dozens of engineers can arrive on your phone as a few small, tidy parcels with only what you need when you need it. Of course, packing your bags carefully does not guarantee anything inside actually works. Somebody has to check—and for a long time, checking that a web page worked meant a person sitting in front of a browser clicking through it by hand over and over again.
+      </p>
+
+      <footer class="chapter-footer">
+        <div class="chapter-status-row">
+          <button
+            type="button"
+            class="read-toggle-btn"
+            data-action="toggle-read"
+            aria-pressed="false"
+          >
+            <span data-read-label>Mark chapter as read</span>
+          </button>
+
+          <p class="keyboard-hint">
+            Turn pages with <kbd>←</kbd> and <kbd>→</kbd>
+          </p>
+        </div>
+
+        <nav class="chapter-nav" aria-label="Chapter navigation">
+          <a
+            class="chapter-nav-link chapter-nav-link--prev"
+            href="12-every-language-every-direction.html"
+            data-nav="prev"
+            rel="prev"
+          >
+            <span class="chapter-nav-label">Previous</span>
+            <span class="chapter-nav-title">Every Language, Every Direction</span>
+          </a>
+
+          <a
+            class="chapter-nav-link chapter-nav-link--next"
+            href="14-proving-it-works.html"
+            data-nav="next"
+            rel="next"
+          >
+            <span class="chapter-nav-label">Next</span>
+            <span class="chapter-nav-title">Proving It Works</span>
+          </a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Quiet Craft — Interactive Frontend Engineering Textbook</p>
+  </footer>
+</body>
+</html>
